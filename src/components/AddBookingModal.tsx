@@ -255,7 +255,7 @@ export default function AddBookingModal({
             <button
               type="submit"
               disabled={isSubmitting}
-              className="rounded-xl bg-gradient-to-r from-[#7f1734] to-[#b43e64] px-5 py-3 text-sm font-bold text-white shadow-[0_10px_24px_rgba(127,23,52,.22)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_28px_rgba(127,23,52,.28)] disabled:cursor-not-allowed disabled:opacity-60"
+              className="rounded-xl bg-linear-to-r from-[#7f1734] to-[#b43e64] px-5 py-3 text-sm font-bold text-white shadow-[0_10px_24px_rgba(127,23,52,.22)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_28px_rgba(127,23,52,.28)] disabled:cursor-not-allowed disabled:opacity-60"
             >
               {isSubmitting ? 'Saqlanmoqda...' : 'Bronni saqlash'}
             </button>

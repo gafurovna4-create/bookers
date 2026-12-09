@@ -72,7 +72,7 @@ export default function Dashboard({
         <button
           type="button"
           onClick={onOpenModal}
-          className="group inline-flex items-center justify-center gap-2.5 rounded-2xl bg-gradient-to-r from-[#7f1734] to-[#ad3559] px-5 py-3.5 text-sm font-bold text-white shadow-[0_14px_30px_rgba(127,23,52,.22)] transition-all duration-200 hover:-translate-y-1 hover:shadow-[0_18px_36px_rgba(127,23,52,.28)] active:translate-y-0"
+          className="group inline-flex items-center justify-center gap-2.5 rounded-2xl bg-linear-to-r from-[#7f1734] to-[#ad3559] px-5 py-3.5 text-sm font-bold text-white shadow-[0_14px_30px_rgba(127,23,52,.22)] transition-all duration-200 hover:-translate-y-1 hover:shadow-[0_18px_36px_rgba(127,23,52,.28)] active:translate-y-0"
         >
           <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-white/15 transition group-hover:rotate-90">
             <Plus className="h-4 w-4" />
@@ -86,14 +86,14 @@ export default function Dashboard({
           <div className="absolute -right-8 -top-8 h-24 w-24 rounded-full bg-[#7f1734]/5 transition-transform duration-300 group-hover:scale-150" />
           <div className="flex items-center justify-between">
             <span className="text-sm font-semibold text-[#9b8189]">Jami bronlar</span>
-            <span className="rounded-2xl bg-gradient-to-br from-[#7f1734] to-[#b84b6d] p-3 text-white shadow-[0_8px_18px_rgba(127,23,52,.18)] transition group-hover:rotate-6 group-hover:scale-110">
+            <span className="rounded-2xl bg-linear-to-br from-[#7f1734] to-[#b84b6d] p-3 text-white shadow-[0_8px_18px_rgba(127,23,52,.18)] transition group-hover:rotate-6 group-hover:scale-110">
               <Calendar className="h-5 w-5" />
             </span>
           </div>
           <p className="mt-4 text-4xl font-bold tracking-tight text-[#542531]">{stats.total}</p>
         </div>
 
-        <div className="group rounded-[22px] border border-[#f1dfc7] bg-gradient-to-br from-white to-[#fffaf2] p-5 shadow-[0_10px_35px_rgba(154,106,42,.06)] transition-all duration-300 hover:-translate-y-1.5 hover:shadow-[0_18px_40px_rgba(154,106,42,.12)]">
+        <div className="group rounded-[22px] border border-[#f1dfc7] bg-linear-to-br from-white to-[#fffaf2] p-5 shadow-[0_10px_35px_rgba(154,106,42,.06)] transition-all duration-300 hover:-translate-y-1.5 hover:shadow-[0_18px_40px_rgba(154,106,42,.12)]">
           <div className="flex items-center justify-between">
             <span className="text-sm font-semibold text-[#9b8189]">Kutilmoqda</span>
             <span className="rounded-2xl bg-amber-100 p-3 text-amber-600 transition group-hover:rotate-6 group-hover:scale-110"><Clock className="h-5 w-5" /></span>
@@ -101,7 +101,7 @@ export default function Dashboard({
           <p className="mt-4 text-4xl font-bold tracking-tight text-amber-600">{stats.pending}</p>
         </div>
 
-        <div className="group rounded-[22px] border border-[#d5eadf] bg-gradient-to-br from-white to-[#f7fff9] p-5 shadow-[0_10px_35px_rgba(55,125,83,.05)] transition-all duration-300 hover:-translate-y-1.5 hover:shadow-[0_18px_40px_rgba(55,125,83,.11)]">
+        <div className="group rounded-[22px] border border-[#d5eadf] bg-linear-to-br from-white to-[#f7fff9] p-5 shadow-[0_10px_35px_rgba(55,125,83,.05)] transition-all duration-300 hover:-translate-y-1.5 hover:shadow-[0_18px_40px_rgba(55,125,83,.11)]">
           <div className="flex items-center justify-between">
             <span className="text-sm font-semibold text-[#9b8189]">Tasdiqlangan</span>
             <span className="rounded-2xl bg-emerald-100 p-3 text-emerald-600 transition group-hover:rotate-6 group-hover:scale-110"><CheckCircle2 className="h-5 w-5" /></span>
@@ -109,7 +109,7 @@ export default function Dashboard({
           <p className="mt-4 text-4xl font-bold tracking-tight text-emerald-600">{stats.confirmed}</p>
         </div>
 
-        <div className="group rounded-[22px] border border-[#ead5dc] bg-gradient-to-br from-white to-[#fff7f9] p-5 shadow-[0_10px_35px_rgba(127,23,52,.05)] transition-all duration-300 hover:-translate-y-1.5 hover:shadow-[0_18px_40px_rgba(127,23,52,.11)]">
+        <div className="group rounded-[22px] border border-[#ead5dc] bg-linear-to-br from-white to-[#fff7f9] p-5 shadow-[0_10px_35px_rgba(127,23,52,.05)] transition-all duration-300 hover:-translate-y-1.5 hover:shadow-[0_18px_40px_rgba(127,23,52,.11)]">
           <div className="flex items-center justify-between">
             <span className="text-sm font-semibold text-[#9b8189]">Bekor qilingan</span>
             <span className="rounded-2xl bg-[#f5e4ea] p-3 text-[#a62e50] transition group-hover:rotate-6 group-hover:scale-110"><XCircle className="h-5 w-5" /></span>
@@ -127,7 +127,7 @@ export default function Dashboard({
                 key={tab.id}
                 type="button"
                 onClick={() => setStatusFilter(tab.id)}
-                className={`rounded-xl px-4 py-2.5 text-sm font-bold transition-all duration-200 ${isActive ? 'scale-[1.02] bg-gradient-to-r from-[#7f1734] to-[#a82d51] text-white shadow-[0_8px_18px_rgba(127,23,52,.16)]' : 'text-[#967982] hover:-translate-y-0.5 hover:bg-[#f7eef1] hover:text-[#7f1734]'}`}
+                className={`rounded-xl px-4 py-2.5 text-sm font-bold transition-all duration-200 ${isActive ? 'scale-[1.02] bg-linear-to-r from-[#7f1734] to-[#a82d51] text-white shadow-[0_8px_18px_rgba(127,23,52,.16)]' : 'text-[#967982] hover:-translate-y-0.5 hover:bg-[#f7eef1] hover:text-[#7f1734]'}`}
               >
                 {tab.label}
               </button>
@@ -150,7 +150,7 @@ export default function Dashboard({
       {isLoading ? (
         <div className="animate-fade-up rounded-[22px] border border-[#eadde1] bg-white p-12 text-center">
           <div className="mx-auto h-1.5 w-32 overflow-hidden rounded-full bg-[#f0e4e8]">
-            <div className="h-full w-1/2 animate-pulse rounded-full bg-gradient-to-r from-[#7f1734] to-[#d58aa0]" />
+            <div className="h-full w-1/2 animate-pulse rounded-full bg-linear-to-r from-[#7f1734] to-[#d58aa0]" />
           </div>
           <p className="mt-4 text-sm font-medium text-[#9b8189]">Bronlar yuklanmoqda...</p>
         </div>
@@ -167,7 +167,7 @@ export default function Dashboard({
           <div className="hidden overflow-hidden rounded-[22px] border border-[#eadde1] bg-white shadow-[0_12px_40px_rgba(92,43,57,.07)] md:block">
             <div className="overflow-x-auto">
               <table className="w-full border-collapse text-left text-sm">
-                <thead className="border-b border-[#eadde1] bg-gradient-to-r from-[#faf5f6] to-[#fffafa] text-[11px] font-bold tracking-wider text-[#a17d89] uppercase">
+                <thead className="border-b border-[#eadde1] bg-linear-to-r from-[#faf5f6] to-[#fffafa] text-[11px] font-bold tracking-wider text-[#a17d89] uppercase">
                   <tr>
                     <th className="px-5 py-3.5">Mijoz</th>
                     <th className="px-5 py-3.5">Telefon</th>

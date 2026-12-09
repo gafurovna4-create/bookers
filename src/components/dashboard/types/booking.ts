@@ -53,3 +53,42 @@ export interface BookingsPageProps {
   onStatusChange: (id: string, status: BookingStatus) => void;
   onDeleteBooking: (id: string) => void;
 }
+
+export interface Master {
+  id: string;
+  name: string;
+  specialty: string;
+  experience: string;
+  rating: number;
+  phone: string;
+  isAvailable: boolean;
+}
+
+export interface MastersPageProps {
+  bookings: Booking[];
+  onOpenModal: () => void;
+}
+
+export type ServiceCategory = 'all' | 'hair' | 'nails' | 'makeup' | 'brows';
+
+export interface SalonService {
+  id: string;
+  name: string;
+  category: Exclude<ServiceCategory, 'all'>;
+  price: string;
+  duration: string;
+  description: string;
+}
+
+export interface ServicesPageProps {
+  bookings: Booking[];
+  onOpenModal: () => void;
+}
+
+export interface HeaderProps {
+  onOpenSidebar: () => void;
+  bookings?: Booking[];
+  searchQuery?: string;
+  onSearchChange?: (query: string) => void;
+  onSelectBookingSection?: () => void;
+}

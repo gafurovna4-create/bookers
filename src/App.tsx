@@ -2,6 +2,9 @@ import { useEffect, useState } from 'react';
 import Sidebar from './components/Sidebar';
 import Header from './components/Header';
 import Dashboard from './components/Dashboard';
+import BookingsPage from './components/BookingsPage';
+import MastersPage from './components/MastersPage';
+import ServicesPage from './components/ServicesPage';
 import AddBookingModal from './components/AddBookingModal';
 import type {
   Booking,
@@ -44,19 +47,56 @@ export function App() {
     );
   };
 
+  const handleDeleteBooking = (id: string) => {
+    setBookings((prev) => prev.filter((booking) => booking.id !== id));
+  };
+
   const handleAddBooking = async (input: CreateBookingInput) => {
     const createdBooking = await createBooking(input);
     setBookings((prev) => [createdBooking, ...prev]);
     setIsModalOpen(false);
   };
 
-  return (
-    <div className="relative flex min-h-screen overflow-hidden bg-[#fbf7f8] text-[#30262a]">
-      <div className="pointer-events-none absolute inset-0 opacity-50" aria-hidden="true">
-        <div className="absolute -top-32 -right-32 h-80 w-80 rounded-full bg-[#9e2f4e]/10 blur-3xl" />
-        <div className="absolute -bottom-40 left-1/3 h-96 w-96 rounded-full bg-[#d8a0af]/15 blur-3xl" />
-      </div>
+  const renderContent = () => {
+    switch (activeSection) {
+      case 'bookings':
+        return (
+          <BookingsPage
+            bookings={bookings}
+            isLoading={isLoading}
+            onOpenModal={() => setIsModalOpen(true)}
+            onStatusChange={handleStatusChange}
+            onDeleteBooking={handleDeleteBooking}
+          />
+        );
+      case 'masters':
+        return (
+          <MastersPage
+            bookings={bookings}
+            onOpenModal={() => setIsModalOpen(true)}
+          />
+        );
+      case 'services':
+        return (
+          <ServicesPage
+            bookings={bookings}
+            onOpenModal={() => setIsModalOpen(true)}
+          />
+        );
+      default:
+        return (
+          <Dashboard
+            bookings={bookings}
+            isLoading={isLoading}
+            onOpenModal={() => setIsModalOpen(true)}
+            onStatusChange={handleStatusChange}
+          />
+        );
+    }
+  };
 
+  return (
+    <div className="flex min-h-screen bg-slate-50 text-slate-900">
       <Sidebar
         activeSection={activeSection}
         onSelectSection={setActiveSection}
@@ -65,17 +105,15 @@ export function App() {
         totalBookings={bookings.length}
       />
 
-      <div className="relative z-10 flex min-w-0 flex-1 flex-col">
-        <Header onOpenSidebar={() => setIsSidebarOpen(true)} />
+      <div className="flex min-w-0 flex-1 flex-col">
+       
+      <Header
+         onOpenSidebar={() => setIsSidebarOpen(true)}
+         bookings={bookings}
+         onSelectBookingSection={() => setActiveSection('bookings')}
+/     >
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8">
-          <Dashboard
-            bookings={bookings}
-            isLoading={isLoading}
-            onOpenModal={() => setIsModalOpen(true)}
-            onStatusChange={handleStatusChange}
-          />
-        </main>
+        <main className="flex-1 p-4 sm:p-6">{renderContent()}</main>
       </div>
 
       <AddBookingModal

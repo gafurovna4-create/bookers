@@ -78,6 +78,12 @@ select {
   100% { transform: translateX(100%); }
 }
 
+@keyframes bell-soft {
+  0%, 100% { transform: rotate(0); }
+  25% { transform: rotate(-10deg); }
+  75% { transform: rotate(10deg); }
+}
+
 .animate-float-soft {
   animation: float-soft 3.2s ease-in-out infinite;
 }
@@ -88,4 +94,8 @@ select {
 
 .animate-scale-in {
   animation: scale-in .28s ease-out both;
+}
+
+.animate-bell-soft {
+  animation: bell-soft .5s ease-in-out both;
 }
