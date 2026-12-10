@@ -25,10 +25,14 @@ export default function BookingsPage({
   onOpenModal,
   onStatusChange,
   onDeleteBooking,
+  userRole,
 }: BookingsPageProps) {
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<FilterStatus>('all');
   const [masterFilter, setMasterFilter] = useState<string>('all');
+  const isAdmin = userRole === 'admin';
+  const isMaster = userRole === 'master';
+  const isClient = userRole === 'client';
 
   // Mavjud masterlar ro'yxatini dinamik yig'ish
   const masters = useMemo(() => {
@@ -62,7 +66,7 @@ export default function BookingsPage({
             Bron boshqaruvi
           </p>
           <h1 className="font-serif text-4xl font-bold tracking-tight text-[#542531] sm:text-5xl">
-            Barcha bronlar{' '}
+            {isMaster || isClient ? 'Mening bronlarim' : 'Barcha bronlar'}{' '}
             <span className="text-[#b43e64]">({filteredBookings.length})</span>
           </h1>
           <p className="mt-1.5 text-xl text-[#9b8189]">
@@ -70,14 +74,16 @@ export default function BookingsPage({
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={onOpenModal}
-          className="group inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-linear-to-r from-[#78182f] to-[#b83d65] px-5 text-sm font-bold text-white shadow-[0_12px_28px_rgba(127,23,52,.22)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_16px_32px_rgba(127,23,52,.28)] active:translate-y-0"
-        >
-          <Plus className="h-4 w-4 transition-transform duration-300 group-hover:rotate-90" />
-          Yangi bron
-        </button>
+        {!isMaster && (
+          <button
+            type="button"
+            onClick={onOpenModal}
+            className="group inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-linear-to-r from-[#78182f] to-[#b83d65] px-5 text-sm font-bold text-white shadow-[0_12px_28px_rgba(127,23,52,.22)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_16px_32px_rgba(127,23,52,.28)] active:translate-y-0"
+          >
+            <Plus className="h-4 w-4 transition-transform duration-300 group-hover:rotate-90" />
+            Yangi bron
+          </button>
+        )}
       </div>
 
       <div className="rounded-[22px] border border-[#eadfe3] bg-white/90 p-3 shadow-[0_10px_35px_rgba(93,48,61,.06)] backdrop-blur sm:p-4">
@@ -103,19 +109,21 @@ export default function BookingsPage({
           </div>
 
           <div className="flex flex-col gap-2 sm:flex-row">
-            <select
-              aria-label="Master bo'yicha filter"
-              value={masterFilter}
-              onChange={(e) => setMasterFilter(e.target.value)}
-              className="h-11 rounded-xl border border-[#eadfe3] bg-[#fcf9fa] px-3.5 text-sm font-medium text-[#71575e] outline-none transition focus:border-[#b85c78] focus:bg-white focus:ring-4 focus:ring-[#a93d60]/10"
-            >
-              <option value="all">Barcha masterlar</option>
-              {masters.map((master) => (
-                <option key={master} value={master}>
-                  {master}
-                </option>
-              ))}
-            </select>
+            {!isMaster && !isClient && (
+              <select
+                aria-label="Master bo'yicha filter"
+                value={masterFilter}
+                onChange={(e) => setMasterFilter(e.target.value)}
+                className="h-11 rounded-xl border border-[#eadfe3] bg-[#fcf9fa] px-3.5 text-sm font-medium text-[#71575e] outline-none transition focus:border-[#b85c78] focus:bg-white focus:ring-4 focus:ring-[#a93d60]/10"
+              >
+                <option value="all">Barcha masterlar</option>
+                {masters.map((master) => (
+                  <option key={master} value={master}>
+                    {master}
+                  </option>
+                ))}
+              </select>
+            )}
 
             <div className="relative w-full sm:w-60">
               <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#b59aa2]" />
@@ -200,30 +208,34 @@ export default function BookingsPage({
                       </td>
                       <td className="px-5 py-4">
                         <div className="flex items-center justify-end gap-2">
-                          <select
-                            aria-label="Holatni o'zgartirish"
-                            value={booking.status}
-                            onChange={(e) =>
-                              onStatusChange(
-                                booking.id,
-                                e.target.value as BookingStatus
-                              )
-                            }
-                            className="rounded-lg border border-[#eadfe3] bg-white px-2.5 py-2 text-xs font-bold text-[#70565e] outline-none transition focus:border-[#b85c78] focus:ring-4 focus:ring-[#a93d60]/10"
-                          >
-                            <option value="pending">Kutilmoqda</option>
-                            <option value="confirmed">Tasdiqlangan</option>
-                            <option value="cancelled">Bekor qilingan</option>
-                          </select>
-                          <button
-                            type="button"
-                            onClick={() => onDeleteBooking(booking.id)}
-                            title="Bronni o'chirish"
-                            aria-label="Bronni o'chirish"
-                            className="grid h-9 w-9 place-items-center rounded-lg text-[#b59aa2] transition-all hover:rotate-6 hover:bg-rose-50 hover:text-rose-600"
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </button>
+                          {!isClient && (
+                            <select
+                              aria-label="Holatni o'zgartirish"
+                              value={booking.status}
+                              onChange={(e) =>
+                                onStatusChange(
+                                  booking.id,
+                                  e.target.value as BookingStatus
+                                )
+                              }
+                              className="rounded-lg border border-[#eadfe3] bg-white px-2.5 py-2 text-xs font-bold text-[#70565e] outline-none transition focus:border-[#b85c78] focus:ring-4 focus:ring-[#a93d60]/10"
+                            >
+                              <option value="pending">Kutilmoqda</option>
+                              <option value="confirmed">Tasdiqlangan</option>
+                              <option value="cancelled">Bekor qilingan</option>
+                            </select>
+                          )}
+                          {isAdmin && (
+                            <button
+                              type="button"
+                              onClick={() => onDeleteBooking(booking.id)}
+                              title="Bronni o'chirish"
+                              aria-label="Bronni o'chirish"
+                              className="grid h-9 w-9 place-items-center rounded-lg text-[#b59aa2] transition-all hover:rotate-6 hover:bg-rose-50 hover:text-rose-600"
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </button>
+                          )}
                         </div>
                       </td>
                     </tr>
@@ -273,28 +285,32 @@ export default function BookingsPage({
                   </p>
                 </div>
 
-                <div className="mt-3 flex gap-2">
-                  <select
-                    aria-label="Holatni o'zgartirish"
-                    value={booking.status}
-                    onChange={(e) =>
-                      onStatusChange(booking.id, e.target.value as BookingStatus)
-                    }
-                    className="h-10 min-w-0 flex-1 rounded-xl border border-[#eadfe3] bg-white px-3 text-xs font-bold text-[#70565e] outline-none focus:border-[#b85c78]"
-                  >
-                    <option value="pending">Holat: Kutilmoqda</option>
-                    <option value="confirmed">Holat: Tasdiqlangan</option>
-                    <option value="cancelled">Holat: Bekor qilingan</option>
-                  </select>
-                  <button
-                    type="button"
-                    onClick={() => onDeleteBooking(booking.id)}
-                    aria-label="Bronni o'chirish"
-                    className="grid h-10 w-10 place-items-center rounded-xl border border-[#eadfe3] text-[#b59aa2] transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </button>
-                </div>
+                {!isClient && (
+                  <div className="mt-3 flex gap-2">
+                    <select
+                      aria-label="Holatni o'zgartirish"
+                      value={booking.status}
+                      onChange={(e) =>
+                        onStatusChange(booking.id, e.target.value as BookingStatus)
+                      }
+                      className="h-10 min-w-0 flex-1 rounded-xl border border-[#eadfe3] bg-white px-3 text-xs font-bold text-[#70565e] outline-none focus:border-[#b85c78]"
+                    >
+                      <option value="pending">Holat: Kutilmoqda</option>
+                      <option value="confirmed">Holat: Tasdiqlangan</option>
+                      <option value="cancelled">Holat: Bekor qilingan</option>
+                    </select>
+                    {isAdmin && (
+                      <button
+                        type="button"
+                        onClick={() => onDeleteBooking(booking.id)}
+                        aria-label="Bronni o'chirish"
+                        className="grid h-10 w-10 place-items-center rounded-xl border border-[#eadfe3] text-[#b59aa2] transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    )}
+                  </div>
+                )}
               </div>
             ))}
           </div>

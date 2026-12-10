@@ -23,10 +23,21 @@ export interface SidebarProps {
   isOpen: boolean;
   onClose: () => void;
   totalBookings?: number;
+  userName?: string;
+  userRole?: 'admin' | 'master' | 'client';
+  isGuest?: boolean;
 }
 
 export interface HeaderProps {
   onOpenSidebar: () => void;
+  bookings?: Booking[];
+  searchQuery?: string;
+  onSearchChange?: (query: string) => void;
+  onSelectBookingSection?: () => void;
+  userName?: string;
+  onLogout?: () => void;
+  isGuest?: boolean;
+  onOpenAuth?: () => void;
 }
 
 export interface StatusBadgeProps {
@@ -52,6 +63,8 @@ export interface BookingsPageProps {
   onOpenModal: () => void;
   onStatusChange: (id: string, status: BookingStatus) => void;
   onDeleteBooking: (id: string) => void;
+  userRole?: 'admin' | 'master' | 'client';
+  userName?: string;
 }
 
 export interface Master {
@@ -83,12 +96,4 @@ export interface SalonService {
 export interface ServicesPageProps {
   bookings: Booking[];
   onOpenModal: () => void;
-}
-
-export interface HeaderProps {
-  onOpenSidebar: () => void;
-  bookings?: Booking[];
-  searchQuery?: string;
-  onSearchChange?: (query: string) => void;
-  onSelectBookingSection?: () => void;
 }

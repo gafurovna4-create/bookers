@@ -6,6 +6,7 @@ import BookingsPage from './components/BookingsPage';
 import MastersPage from './components/MastersPage';
 import ServicesPage from './components/ServicesPage';
 import AddBookingModal from './components/AddBookingModal';
+import AuthPage, { type AuthUser } from './components/AuthPage';
 import type {
   Booking,
   BookingStatus,
@@ -23,6 +24,16 @@ export function App() {
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isAuthOpen, setIsAuthOpen] = useState(false);
+  const [pendingBooking, setPendingBooking] = useState(false);
+  const [authUser, setAuthUser] = useState<AuthUser | null>(() => {
+    try {
+      const session = localStorage.getItem('bookers-session');
+      return session ? JSON.parse(session) : null;
+    } catch {
+      return null;
+    }
+  });
 
   useEffect(() => {
     let isMounted = true;
@@ -37,7 +48,12 @@ export function App() {
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [authUser]);
+
+  const handleLogout = () => {
+    localStorage.removeItem('bookers-session');
+    setAuthUser(null);
+  };
 
   const handleStatusChange = (id: string, newStatus: BookingStatus) => {
     setBookings((prev) =>
@@ -57,14 +73,50 @@ export function App() {
     setIsModalOpen(false);
   };
 
+  const handleAuthenticate = (user: AuthUser) => {
+    setAuthUser(user);
+    setIsAuthOpen(false);
+    if (pendingBooking) {
+      setPendingBooking(false);
+      setIsModalOpen(true);
+    }
+    if (user.role === 'master') setActiveSection('bookings');
+    else if (user.role === 'client') setActiveSection('bookings');
+    else setActiveSection('dashboard');
+  };
+
+  const handleRequestBooking = () => {
+    if (!authUser) {
+      setPendingBooking(true);
+      setIsAuthOpen(true);
+      return;
+    }
+    setIsModalOpen(true);
+  };
+
+  const visibleBookings =
+    authUser?.role === 'master'
+      ? bookings.filter((booking) =>
+          booking.masterName.toLowerCase().includes(authUser.name.toLowerCase()) ||
+          authUser.name.toLowerCase().includes(booking.masterName.toLowerCase())
+        )
+      : authUser?.role === 'client'
+      ? bookings.filter((booking) =>
+          booking.clientName.toLowerCase().includes(authUser.name.toLowerCase()) ||
+          authUser.name.toLowerCase().includes(booking.clientName.toLowerCase())
+        )
+      : bookings;
+
   const renderContent = () => {
     switch (activeSection) {
       case 'bookings':
         return (
           <BookingsPage
-            bookings={bookings}
+            bookings={visibleBookings}
             isLoading={isLoading}
-            onOpenModal={() => setIsModalOpen(true)}
+            onOpenModal={handleRequestBooking}
+            userRole={authUser?.role}
+            userName={authUser?.name}
             onStatusChange={handleStatusChange}
             onDeleteBooking={handleDeleteBooking}
           />
@@ -72,28 +124,40 @@ export function App() {
       case 'masters':
         return (
           <MastersPage
-            bookings={bookings}
-            onOpenModal={() => setIsModalOpen(true)}
+            bookings={visibleBookings}
+            onOpenModal={handleRequestBooking}
           />
         );
       case 'services':
         return (
           <ServicesPage
-            bookings={bookings}
-            onOpenModal={() => setIsModalOpen(true)}
+            bookings={visibleBookings}
+            onOpenModal={handleRequestBooking}
           />
         );
       default:
         return (
           <Dashboard
-            bookings={bookings}
+            bookings={visibleBookings}
             isLoading={isLoading}
-            onOpenModal={() => setIsModalOpen(true)}
+            onOpenModal={handleRequestBooking}
             onStatusChange={handleStatusChange}
           />
         );
     }
   };
+
+  if (!authUser && isAuthOpen) {
+    return (
+      <AuthPage
+        onAuthenticate={handleAuthenticate}
+        onBack={() => {
+          setIsAuthOpen(false);
+          setPendingBooking(false);
+        }}
+      />
+    );
+  }
 
   return (
     <div className="flex min-h-screen bg-slate-50 text-slate-900">
@@ -102,16 +166,22 @@ export function App() {
         onSelectSection={setActiveSection}
         isOpen={isSidebarOpen}
         onClose={() => setIsSidebarOpen(false)}
-        totalBookings={bookings.length}
+        totalBookings={visibleBookings.length}
+        userName={authUser?.name}
+        userRole={authUser?.role}
+        isGuest={!authUser}
       />
 
       <div className="flex min-w-0 flex-1 flex-col">
-       
-      <Header
-         onOpenSidebar={() => setIsSidebarOpen(true)}
-         bookings={bookings}
-         onSelectBookingSection={() => setActiveSection('bookings')}
-/     >
+        <Header
+          onOpenSidebar={() => setIsSidebarOpen(true)}
+          bookings={bookings}
+          onSelectBookingSection={() => setActiveSection('bookings')}
+          userName={authUser?.name}
+          onLogout={handleLogout}
+          isGuest={!authUser}
+          onOpenAuth={() => setIsAuthOpen(true)}
+        />
 
         <main className="flex-1 p-4 sm:p-6">{renderContent()}</main>
       </div>

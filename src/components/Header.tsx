@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react';
-import { Bell, CheckCheck, Menu, Search, X } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Bell, CheckCheck, LogOut, Menu, Search, X } from 'lucide-react';
 import type { HeaderProps } from './dashboard/types/booking';
 
 export default function Header({
@@ -8,10 +8,15 @@ export default function Header({
   searchQuery = '',
   onSearchChange,
   onSelectBookingSection,
+  userName = 'Munira B.',
+  onLogout,
+  isGuest = false,
+  onOpenAuth,
 }: HeaderProps) {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
   const [readIds, setReadIds] = useState<string[]>([]);
+  const notificationsRef = useRef<HTMLDivElement>(null);
 
   const pendingNotifications = useMemo(() => {
     return bookings.filter((b) => b.status === 'pending');
@@ -37,6 +42,32 @@ export default function Header({
     setIsNotificationsOpen((prev) => !prev);
     setIsSearchOpen(false);
   };
+
+  const handleClickOutside = (e: MouseEvent) => {
+    if (notificationsRef.current && !notificationsRef.current.contains(e.target as Node)) {
+      setIsNotificationsOpen(false);
+    }
+  };
+
+  useEffect(() => {
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!isNotificationsOpen) return;
+
+    const handlePointerDown = (event: PointerEvent) => {
+      if (!notificationsRef.current?.contains(event.target as Node)) {
+        setIsNotificationsOpen(false);
+      }
+    };
+
+    document.addEventListener('pointerdown', handlePointerDown);
+    return () => document.removeEventListener('pointerdown', handlePointerDown);
+  }, [isNotificationsOpen]);
 
   return (
     <header className="relative flex h-20 items-center justify-between border-b border-rose-100/80 bg-white px-4 sm:px-6">
@@ -93,7 +124,7 @@ export default function Header({
         )}
 
         {/* Bildirishnoma tugmasi */}
-        <div className="relative">
+        <div ref={notificationsRef} className="relative">
           <button
             type="button"
             onClick={handleToggleNotifications}
@@ -114,7 +145,9 @@ export default function Header({
 
           {/* Bildirishnomalar oynasi */}
           {isNotificationsOpen && (
-            <div className="animate-scale-in fixed inset-x-3 top-18 z-50 overflow-hidden rounded-[22px] border border-[#eadfe3] bg-white shadow-[0_22px_70px_rgba(74,20,38,.22)] sm:absolute sm:inset-x-auto sm:top-14 sm:right-0 sm:w-90">
+            <div
+              className="animate-scale-in fixed inset-x-3 top-18 z-50 overflow-hidden rounded-[22px] border border-[#eadfe3] bg-white shadow-[0_22px_70px_rgba(74,20,38,.22)] sm:absolute sm:inset-x-auto sm:top-14 sm:right-0 sm:w-90"
+            >
               <div className="relative overflow-hidden border-b border-[#f1e7ea] px-5 py-4">
                 <div className="absolute -top-12 right-0 h-24 w-24 rounded-full bg-[#f5dde5] blur-2xl" />
                 <div className="relative flex items-center justify-between gap-3">
@@ -209,27 +242,29 @@ export default function Header({
 
         <button
           type="button"
-          aria-label="Profil menyusi"
+          onClick={isGuest ? onOpenAuth : onLogout}
+          aria-label={isGuest ? 'Kirish yoki ro‘yxatdan o‘tish' : 'Hisobdan chiqish'}
           className="group flex items-center gap-2.5 rounded-2xl border border-transparent px-1.5 py-1 transition-all duration-300 hover:border-[#eadfe3] hover:bg-[#fdf7f8] active:scale-[0.98] sm:pr-2"
         >
-          <span className="relative grid h-10 w-10 shrink-0 place-items-center rounded-full bg-linear-to-br from-[#78182f] via-[#9e3153] to-[#bd6d85] text-xl font-bold text-white shadow-[0_8px_18px_rgba(127,23,52,.18)] ring-2 ring-white transition-transform duration-300 group-hover:scale-105">
-            MB
-            <span className="absolute right-0 bottom-0 h-3 w-3 rounded-full border-2 border-white bg-[#63b58a]" />
-          </span>
-
-          <span className="hidden min-w-22 text-left sm:block">
-            <span className="block text-base font-bold text-[#542531]">Munira B.</span>
-            <span className="mt-0.5 block text-sm font-medium text-[#9b8189]">Administrator</span>
-          </span>
-
-          <svg
-            className="hidden h-4 w-4 text-[#b59aa2] transition-transform duration-300 group-hover:translate-y-0.5 group-hover:text-[#963650] sm:block"
-            viewBox="0 0 20 20"
-            fill="none"
-            aria-hidden="true"
-          >
-            <path d="m6 8 4 4 4-4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
+          {isGuest ? (
+            <>
+              <span className="grid h-10 min-w-10 place-items-center rounded-full bg-[#f5e7eb] px-3 text-sm font-bold text-[#963650]">
+                Mehmon
+              </span>
+              <span className="hidden text-sm font-bold text-[#963650] sm:block">Kirish</span>
+            </>
+          ) : (
+            <>
+              <span className="relative grid h-10 w-10 shrink-0 place-items-center rounded-full bg-linear-to-br from-[#78182f] via-[#9e3153] to-[#bd6d85] text-sm font-bold text-white shadow-[0_8px_18px_rgba(127,23,52,.18)] ring-2 ring-white">
+                {userName.split(' ').map((part) => part[0]).join('').slice(0, 2).toUpperCase()}
+              </span>
+              <span className="hidden min-w-22 text-left sm:block">
+                <span className="block text-base font-bold text-[#542531]">{userName}</span>
+                <span className="mt-0.5 block text-sm font-medium text-[#9b8189]">Hisobdan chiqish</span>
+              </span>
+              <LogOut className="hidden h-4 w-4 text-[#b59aa2] sm:block" />
+            </>
+          )}
         </button>
       </div>
     </header>

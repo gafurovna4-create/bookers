@@ -8,11 +8,41 @@ const navItems: { id: NavSection; label: string; icon: React.ComponentType<{ cla
   { id: 'services', label: 'Xizmatlar', icon: Scissors },
 ];
 
-export default function Sidebar({ activeSection, onSelectSection, isOpen, onClose, totalBookings = 0 }: SidebarProps) {
+export default function Sidebar({
+  activeSection,
+  onSelectSection,
+  isOpen,
+  onClose,
+  totalBookings = 0,
+  userName = 'Mehmon',
+  userRole,
+  isGuest = false,
+}: SidebarProps) {
+  const roleLabels = {
+    admin: 'Administrator',
+    master: 'Master',
+    client: 'Mijoz',
+  };
+  const profileLabel = isGuest ? 'Mehmon foydalanuvchi' : roleLabels[userRole ?? 'client'];
+  const initials = userName
+    .split(' ')
+    .map((part) => part[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase();
+
   const handleSelect = (id: NavSection) => {
     onSelectSection(id);
     onClose();
   };
+
+  const visibleNavItems = isGuest
+    ? navItems
+    : userRole === 'admin'
+      ? navItems
+      : userRole === 'master'
+        ? navItems.filter((item) => item.id === 'bookings')
+        : navItems.filter((item) => item.id === 'dashboard' || item.id === 'bookings' || item.id === 'services');
 
   return (
     <>
@@ -43,7 +73,7 @@ export default function Sidebar({ activeSection, onSelectSection, isOpen, onClos
         </div>
 
         <nav className="flex-1 space-y-2 px-4 py-5">
-          {navItems.map((item) => {
+          {visibleNavItems.map((item) => {
             const Icon = item.icon;
             const isActive = activeSection === item.id;
 
@@ -72,12 +102,12 @@ export default function Sidebar({ activeSection, onSelectSection, isOpen, onClos
 
         <div className="p-4">
           <div className="flex items-center gap-3 rounded-2xl border border-[#eadde1] bg-linear-to-br from-[#fffafa] to-[#f8eff2] p-3.5 shadow-sm">
-            <div className="flex h-11 w-11 items-center justify-center rounded-full border-2 border-white bg-linear-to-br from-[#67162f] to-[#b44a69] text-sm font-bold text-white shadow-md">MB</div>
+            <div className="flex h-11 w-11 items-center justify-center rounded-full border-2 border-white bg-linear-to-br from-[#67162f] to-[#b44a69] text-sm font-bold text-white shadow-md">{initials}</div>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-bold text-[#5b303d]">Munira B.</p>
-              <p className="truncate text-xs text-[#ad929b]">Administrator</p>
+              <p className="truncate text-sm font-bold text-[#5b303d]">{userName}</p>
+              <p className="truncate text-xs text-[#ad929b]">{profileLabel}</p>
             </div>
-            <span className="h-2.5 w-2.5 rounded-full bg-emerald-400 ring-4 ring-emerald-50" />
+            {!isGuest && <span className="h-2.5 w-2.5 rounded-full bg-emerald-400 ring-4 ring-emerald-50" />}
           </div>
         </div>
       </aside>
