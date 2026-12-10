@@ -5,6 +5,7 @@ const statusStyles: Record<BookingStatus, string> = {
   pending: 'bg-amber-50 text-amber-700 ring-amber-600/20',
   confirmed: 'bg-emerald-50 text-emerald-700 ring-emerald-600/20',
   cancelled: 'bg-rose-50 text-rose-700 ring-rose-600/20',
+  completed: 'bg-blue-50 text-blue-700 ring-blue-600/20',
 };
 
 export default function StatusBadge({ status }: StatusBadgeProps) {

@@ -1,4 +1,4 @@
-export type BookingStatus = 'pending' | 'confirmed' | 'cancelled';
+export type BookingStatus = 'pending' | 'confirmed' | 'cancelled'| 'completed';
 
 export type FilterStatus = 'all' | BookingStatus;
 
@@ -12,6 +12,8 @@ export interface Booking {
   service: string;
   dateTime: string;
   status: BookingStatus;
+  createdByRole?: 'admin' | 'master' | 'client';
+  createdByName?: string;
 }
 
 export type CreateBookingInput = Omit<Booking, 'id'>;
@@ -38,6 +40,8 @@ export interface HeaderProps {
   onLogout?: () => void;
   isGuest?: boolean;
   onOpenAuth?: () => void;
+  userRole?: 'admin' | 'master' | 'client';
+  onStatusChange?: (id: string, status: BookingStatus) => void;
 }
 
 export interface StatusBadgeProps {
@@ -49,6 +53,7 @@ export interface DashboardProps {
   isLoading: boolean;
   onOpenModal: () => void;
   onStatusChange: (id: string, status: BookingStatus) => void;
+  userRole?: 'admin' | 'master' | 'client';
 }
 
 export interface AddBookingModalProps {
@@ -95,5 +100,5 @@ export interface SalonService {
 
 export interface ServicesPageProps {
   bookings: Booking[];
-  onOpenModal: () => void;
+  onOpenModal: (serviceName?: string) => void;
 }

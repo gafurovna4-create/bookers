@@ -74,13 +74,24 @@ export default function AuthPage({ onAuthenticate, onBack }: AuthPageProps) {
       return;
     }
 
-    const user = users.find((item) => item.email === cleanEmail && item.password === password && item.role === role);
-    if (!user) {
+    const credentialUser = users.find((item) => item.email === cleanEmail && item.password === password);
+
+    if (!credentialUser) {
       setError('Email yoki parol noto‘g‘ri.');
       return;
     }
 
-    const session = { name: user.name, email: user.email, role: user.role };
+    if (credentialUser.role !== role) {
+      const roleLabels: Record<AuthRole, string> = {
+        admin: 'Admin',
+        master: 'Master',
+        client: 'Mijoz',
+      };
+      setError(`Bu akkaunt ${roleLabels[credentialUser.role]} roli bilan ro‘yxatdan o‘tgan. To‘g‘ri rolni tanlang.`);
+      return;
+    }
+
+    const session = { name: credentialUser.name, email: credentialUser.email, role: credentialUser.role };
     localStorage.setItem(SESSION_KEY, JSON.stringify(session));
     onAuthenticate(session);
   };
@@ -176,27 +187,25 @@ export default function AuthPage({ onAuthenticate, onBack }: AuthPageProps) {
                 </div>
               </div>
 
-              {mode === 'register' && (
-                <div>
-                  <label className="mb-2 block text-sm font-bold text-[#71575e]">Tizimga kim sifatida kirasiz?</label>
-                  <div className="grid grid-cols-3 gap-2">
-                    {([
-                      ['admin', 'Admin'],
-                      ['master', 'Master'],
-                      ['client', 'Mijoz'],
-                    ] as [AuthRole, string][]).map(([id, label]) => (
-                      <button
-                        key={id}
-                        type="button"
-                        onClick={() => setRole(id)}
-                        className={`rounded-xl border px-2 py-3 text-sm font-bold transition ${role === id ? 'border-[#963650] bg-[#963650] text-white shadow-[0_8px_18px_rgba(150,54,80,.16)]' : 'border-[#eadfe3] bg-[#fcf9fa] text-[#71575e] hover:border-[#dcb8c3] hover:bg-[#f8f3f4]'}`}
-                      >
-                        {label}
-                      </button>
-                    ))}
-                  </div>
+              <div>
+                <label className="mb-2 block text-sm font-bold text-[#71575e]">Tizimga kim sifatida kirasiz?</label>
+                <div className="grid grid-cols-3 gap-2">
+                  {([
+                    ['admin', 'Admin'],
+                    ['master', 'Master'],
+                    ['client', 'Mijoz'],
+                  ] as [AuthRole, string][]).map(([id, label]) => (
+                    <button
+                      key={id}
+                      type="button"
+                      onClick={() => setRole(id)}
+                      className={`rounded-xl border px-2 py-3 text-sm font-bold transition ${role === id ? 'border-[#963650] bg-[#963650] text-white shadow-[0_8px_18px_rgba(150,54,80,.16)]' : 'border-[#eadfe3] bg-[#fcf9fa] text-[#71575e] hover:border-[#dcb8c3] hover:bg-[#f8f3f4]'}`}
+                    >
+                      {label}
+                    </button>
+                  ))}
                 </div>
-              )}
+              </div>
 
               {error && <p className="rounded-xl border border-rose-100 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-700">{error}</p>}
 

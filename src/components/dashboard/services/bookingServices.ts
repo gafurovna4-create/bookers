@@ -48,11 +48,18 @@ const initialBookings: Booking[] = [
   },
 ];
 
-// Mock API orqali bronlarni yuklash
+const BOOKINGS_STORAGE_KEY = 'bookers-bookings';
+
+// Bronlarni saqlangan holatda yoki boshlang‘ich ma’lumotlardan yuklash
 export async function fetchBookings(): Promise<Booking[]> {
   return new Promise((resolve) => {
     setTimeout(() => {
-      resolve([...initialBookings]);
+      try {
+        const saved = localStorage.getItem(BOOKINGS_STORAGE_KEY);
+        resolve(saved ? JSON.parse(saved) : [...initialBookings]);
+      } catch {
+        resolve([...initialBookings]);
+      }
     }, 400);
   });
 }
@@ -63,8 +70,20 @@ export async function createBooking(data: CreateBookingInput): Promise<Booking> 
     setTimeout(() => {
       const newBooking: Booking = {
         ...data,
-        id: Date.now().toString(),
+        id: globalThis.crypto?.randomUUID?.() ?? `booking-${Date.now()}-${Math.random().toString(36).slice(2)}`,
       };
+
+      try {
+        const saved = localStorage.getItem(BOOKINGS_STORAGE_KEY);
+        const existing: Booking[] = saved ? JSON.parse(saved) : [];
+        localStorage.setItem(
+          BOOKINGS_STORAGE_KEY,
+          JSON.stringify([newBooking, ...existing])
+        );
+      } catch {
+        // Brauzer xotirasi ishlamasa, App ichidagi holat baribir yangilanadi.
+      }
+
       resolve(newBooking);
     }, 250);
   });
@@ -74,4 +93,5 @@ export const STATUS_LABELS: Record<BookingStatus, string> = {
   pending: 'Kutilmoqda',
   confirmed: 'Tasdiqlangan',
   cancelled: 'Bekor qilingan',
+  completed: 'Yakunlangan',
 };

@@ -1,4 +1,5 @@
-import { useForm } from 'react-hook-form';
+import { useEffect } from 'react';
+import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { X } from 'lucide-react';
@@ -24,6 +25,9 @@ interface AddBookingModalProps {
   isOpen: boolean;
   onClose: () => void;
   onAddBooking: (data: CreateBookingInput) => Promise<void> | void;
+  userRole?: 'admin' | 'master' | 'client';
+  userName?: string;
+  initialService?: string;
 }
 
 const MASTERS = [
@@ -42,15 +46,29 @@ const SERVICES = [
   'Qosh va kiprik laminatsiyasi',
 ];
 
+const SERVICE_DETAILS: Record<string, { price: string; duration: string }> = {
+  'Soch kesish va ukladka': { price: '180 000 so‘m', duration: '60 daqiqa' },
+  'Soch bo‘yash (Airtouch)': { price: '650 000 so‘m', duration: '180 daqiqa' },
+  'Manikyur (Gel-lak)': { price: '150 000 so‘m', duration: '75 daqiqa' },
+  'Pedikyur SPA': { price: '200 000 so‘m', duration: '90 daqiqa' },
+  'Kechki makiyaj': { price: '300 000 so‘m', duration: '70 daqiqa' },
+  'Qosh va kiprik laminatsiyasi': { price: '220 000 so‘m', duration: '60 daqiqa' },
+};
+
 export default function AddBookingModal({
   isOpen,
   onClose,
   onAddBooking,
+  userRole,
+  userName,
+  initialService,
 }: AddBookingModalProps) {
   const {
     register,
     handleSubmit,
     reset,
+    setValue,
+    control,
     formState: { errors, isSubmitting },
   } = useForm<BookingFormValues>({
     resolver: zodResolver(bookingSchema),
@@ -65,6 +83,34 @@ export default function AddBookingModal({
     },
   });
 
+  const service = useWatch({
+    control: control,
+    name: 'service',
+    defaultValue: '',
+  });
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    setValue('status', 'pending');
+
+    if (initialService) {
+      setValue('service', initialService);
+    }
+
+    if (userRole === 'client' && userName) {
+      setValue('clientName', userName);
+    }
+
+    if (userRole === 'master' && userName) {
+      const matchedMaster = MASTERS.find((master) =>
+        master.toLowerCase().includes(userName.toLowerCase()) ||
+        userName.toLowerCase().includes(master.toLowerCase())
+      );
+      setValue('masterName', matchedMaster ?? userName);
+    }
+  }, [isOpen, userRole, userName, initialService, setValue]);
+
   if (!isOpen) return null;
 
   const handleClose = () => {
@@ -73,10 +119,17 @@ export default function AddBookingModal({
   };
 
   const onSubmit = async (values: BookingFormValues) => {
+    const matchedMaster = userRole === 'master' && userName
+      ? MASTERS.find((master) =>
+          master.toLowerCase().includes(userName.toLowerCase()) ||
+          userName.toLowerCase().includes(master.toLowerCase())
+        ) ?? userName
+      : values.masterName;
+
     await onAddBooking({
-      clientName: values.clientName.trim(),
+      clientName: userRole === 'client' && userName ? userName : values.clientName.trim(),
       phone: values.phone.trim(),
-      masterName: values.masterName,
+      masterName: matchedMaster,
       service: values.service,
       dateTime: `${values.date} ${values.time}`,
       status: values.status,
@@ -95,9 +148,15 @@ export default function AddBookingModal({
       <div className="animate-scale-in relative z-10 w-full max-w-lg overflow-hidden rounded-[28px] border border-white/70 bg-white p-6 shadow-[0_24px_80px_rgba(74,20,38,.28)]">
         <div className="flex items-center justify-between border-b border-[#f1e6e9] pb-4">
           <div>
-            <p className="mb-1 text-[10px] font-bold tracking-[.18em] text-[#b06d80] uppercase">Yangi yozuv</p>
-            <h2 className="font-serif text-xl font-bold text-[#542531]">Yangi bron qo‘shish</h2>
-            <p className="mt-1 text-xs text-[#9b8189]">Mijoz va xizmat ma’lumotlarini kiriting</p>
+            <p className="mb-1 text-[10px] font-bold tracking-[.18em] text-[#b06d80] uppercase">
+              {userRole === 'client' ? 'Bron qilish' : 'Yangi yozuv'}
+            </p>
+            <h2 className="font-serif text-xl font-bold text-[#542531]">
+              {userRole === 'client' ? 'Bronni band qilish' : 'Yangi bron qo‘shish'}
+            </h2>
+            <p className="mt-1 text-xs text-[#9b8189]">
+              {userRole === 'client' ? 'Xizmat va qulay vaqtni tanlang' : 'Mijoz va xizmat ma’lumotlarini kiriting'}
+            </p>
           </div>
           <button
             type="button"
@@ -109,6 +168,23 @@ export default function AddBookingModal({
           </button>
         </div>
 
+        {/* Tanlangan xizmat */}
+        {service && SERVICE_DETAILS[service] && (
+          <div className="relative overflow-hidden rounded-2xl border border-[#eadfe3] bg-[#fcf9fa] p-4">
+            <div className="absolute -top-10 -right-10 h-24 w-24 rounded-full bg-[#f5e7eb] opacity-70" />
+            <div className="relative flex items-start justify-between gap-4">
+              <div>
+                <p className="text-[10px] font-bold tracking-[0.14em] text-[#a35a70] uppercase">Tanlangan xizmat</p>
+                <h3 className="mt-1 font-serif text-lg font-bold text-[#542531]">{service}</h3>
+              </div>
+              <div className="shrink-0 text-right">
+                <p className="text-sm font-bold text-[#542531]">{SERVICE_DETAILS[service].price}</p>
+                <p className="mt-1 text-xs font-medium text-[#9b8189]">{SERVICE_DETAILS[service].duration}</p>
+              </div>
+            </div>
+          </div>
+        )}
+
         <form onSubmit={handleSubmit(onSubmit)} className="mt-5 space-y-4">
           {/* Mijoz ismi */}
           <div>
@@ -118,11 +194,12 @@ export default function AddBookingModal({
             <input
               type="text"
               placeholder="Masalan: Malika Karimova"
+              readOnly={userRole === 'client'}
               {...register('clientName')}
               className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 focus:border-rose-500 focus:outline-none"
             />
             {errors.clientName && (
-              <p className="mt-1 text-xl text-rose-600">
+              <p className="mt-1 text-xs text-rose-600">
                 {errors.clientName.message}
               </p>
             )}
@@ -140,7 +217,7 @@ export default function AddBookingModal({
               className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 focus:border-rose-500 focus:outline-none"
             />
             {errors.phone && (
-              <p className="mt-1 text-xl text-rose-600">
+              <p className="mt-1 text-xs text-rose-600">
                 {errors.phone.message}
               </p>
             )}
@@ -152,17 +229,30 @@ export default function AddBookingModal({
               <label className="mb-1 block text-sm font-medium text-slate-700">
                 Master
               </label>
-              <select
-                {...register('masterName')}
-                className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-rose-500 focus:outline-none"
-              >
-                <option value="">Masterni tanlang</option>
-                {MASTERS.map((master) => (
-                  <option key={master} value={master}>
-                    {master}
-                  </option>
-                ))}
-              </select>
+              {userRole === 'master' ? (
+                <>
+                  <input type="hidden" {...register('masterName')} />
+                  <input
+                    type="text"
+                    readOnly
+                    value={MASTERS.find((master) =>
+                      master.toLowerCase().includes((userName ?? '').toLowerCase()) ||
+                      (userName ?? '').toLowerCase().includes(master.toLowerCase())
+                    ) ?? userName ?? ''}
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-bold text-slate-700"
+                  />
+                </>
+              ) : (
+                <select
+                  {...register('masterName')}
+                  className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-rose-500 focus:outline-none"
+                >
+                  <option value="">Masterni tanlang</option>
+                  {MASTERS.map((master) => (
+                    <option key={master} value={master}>{master}</option>
+                  ))}
+                </select>
+              )}
               {errors.masterName && (
                 <p className="mt-1 text-xl text-rose-600">
                   {errors.masterName.message}
@@ -186,7 +276,7 @@ export default function AddBookingModal({
                 ))}
               </select>
               {errors.service && (
-                <p className="mt-1 text-xl text-rose-600">
+                <p className="mt-1 text-xs text-rose-600">
                   {errors.service.message}
                 </p>
               )}
@@ -201,11 +291,12 @@ export default function AddBookingModal({
               </label>
               <input
                 type="date"
+                min={new Date().toISOString().slice(0, 10)}
                 {...register('date')}
                 className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 focus:border-rose-500 focus:outline-none"
               />
               {errors.date && (
-                <p className="mt-1 text-xl text-rose-600">
+                <p className="mt-1 text-xs text-rose-600">
                   {errors.date.message}
                 </p>
               )}
@@ -221,7 +312,7 @@ export default function AddBookingModal({
                 className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 focus:border-rose-500 focus:outline-none"
               />
               {errors.time && (
-                <p className="mt-1 text-xl text-rose-600">
+                <p className="mt-1 text-xs text-rose-600">
                   {errors.time.message}
                 </p>
               )}
@@ -229,19 +320,21 @@ export default function AddBookingModal({
           </div>
 
           {/* Boshlang'ich holat */}
-          <div>
-            <label className="mb-1 block text-sm font-medium text-slate-700">
-              Bron holati
-            </label>
-            <select
-              {...register('status')}
-              className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-rose-500 focus:outline-none"
-            >
-              <option value="pending">Kutilmoqda</option>
-              <option value="confirmed">Tasdiqlangan</option>
-              <option value="cancelled">Bekor qilingan</option>
-            </select>
-          </div>
+          {userRole === 'admin' && (
+            <div>
+              <label className="mb-1 block text-sm font-medium text-slate-700">
+                Bron holati
+              </label>
+              <select
+                {...register('status')}
+                className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-rose-500 focus:outline-none"
+              >
+                <option value="pending">Kutilmoqda</option>
+                <option value="confirmed">Tasdiqlangan</option>
+                <option value="cancelled">Bekor qilingan</option>
+              </select>
+            </div>
+          )}
 
           {/* Tugmalar */}
           <div className="flex items-center justify-end gap-3 border-t border-slate-100 pt-4">
@@ -257,7 +350,7 @@ export default function AddBookingModal({
               disabled={isSubmitting}
               className="rounded-xl bg-linear-to-r from-[#7f1734] to-[#b43e64] px-5 py-3 text-sm font-bold text-white shadow-[0_10px_24px_rgba(127,23,52,.22)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_28px_rgba(127,23,52,.28)] disabled:cursor-not-allowed disabled:opacity-60"
             >
-              {isSubmitting ? 'Saqlanmoqda...' : 'Bronni saqlash'}
+              {isSubmitting ? 'Saqlanmoqda...' : userRole === 'client' ? 'Bronni tasdiqlash' : 'Bronni saqlash'}
             </button>
           </div>
         </form>

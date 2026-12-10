@@ -22,6 +22,7 @@ const filterTabs: { id: FilterStatus; label: string }[] = [
   { id: 'pending', label: 'Kutilmoqda' },
   { id: 'confirmed', label: 'Tasdiqlangan' },
   { id: 'cancelled', label: 'Bekor qilingan' },
+  { id: 'completed', label: 'Yakunlangan' }
 ];
 
 export default function Dashboard({
@@ -29,6 +30,7 @@ export default function Dashboard({
   isLoading,
   onOpenModal,
   onStatusChange,
+  userRole,
 }: DashboardProps) {
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<FilterStatus>('all');
@@ -39,6 +41,7 @@ export default function Dashboard({
       pending: bookings.filter((b) => b.status === 'pending').length,
       confirmed: bookings.filter((b) => b.status === 'confirmed').length,
       cancelled: bookings.filter((b) => b.status === 'cancelled').length,
+      
     };
   }, [bookings]);
 
@@ -164,60 +167,63 @@ export default function Dashboard({
         </div>
       ) : (
         <>
-          <div className="hidden overflow-hidden rounded-[22px] border border-[#eadde1] bg-white shadow-[0_12px_40px_rgba(92,43,57,.07)] md:block">
+          <div className="hidden overflow-hidden rounded-[26px] border border-[#eadde1] bg-white shadow-[0_14px_42px_rgba(92,43,57,.08)] md:block">
             <div className="overflow-x-auto">
-              <table className="w-full border-collapse text-left text-sm">
-                <thead className="border-b border-[#eadde1] bg-linear-to-r from-[#faf5f6] to-[#fffafa] text-[11px] font-bold tracking-wider text-[#a17d89] uppercase">
+              <table className="w-full min-w-240 border-collapse text-left">
+                <thead className="bg-[#fbf7f8] text-[10px] font-bold tracking-[0.14em] text-[#a17d89] uppercase">
                   <tr>
-                    <th className="px-5 py-3.5">Mijoz</th>
-                    <th className="px-5 py-3.5">Telefon</th>
-                    <th className="px-5 py-3.5">Master</th>
-                    <th className="px-5 py-3.5">Xizmat turi</th>
-                    <th className="px-5 py-3.5">Sana va vaqt</th>
-                    <th className="px-5 py-3.5">Holat</th>
-                    <th className="px-5 py-3.5 text-right">Amal</th>
+                    <th className="px-5 py-4">Mijoz</th>
+                    <th className="px-5 py-4">Telefon</th>
+                    <th className="px-5 py-4">Master</th>
+                    <th className="px-5 py-4">Xizmat turi</th>
+                    <th className="px-5 py-4">Sana va vaqt</th>
+                    <th className="px-5 py-4 text-right">Holat</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {filteredBookings.map((booking) => (
-                    <tr
-                      key={booking.id}
-                      className="group border-b border-[#f3edf0] transition-all duration-200 last:border-0 hover:bg-[#fff8fa]"
-                    >
-                      <td className="px-5 py-4 font-bold text-[#542531]">
-                        {booking.clientName}
-                      </td>
-                      <td className="px-5 py-4 text-[#816973]">
-                        {booking.phone}
-                      </td>
-                      <td className="px-5 py-4 text-[#816973]">
-                        {booking.masterName}
-                      </td>
-                      <td className="px-5 py-4 text-[#816973]">
-                        {booking.service}
-                      </td>
-                      <td className="px-5 py-4 font-medium text-[#816973]">
-                        {booking.dateTime}
-                      </td>
-                      <td className="px-5 py-4">
-                        <StatusBadge status={booking.status} />
-                      </td>
-                      <td className="px-5 py-4 text-right">
-                        <select
-                          aria-label="Bron holatini o'zgartirish"
-                          value={booking.status}
-                          onChange={(e) =>
-                            onStatusChange(booking.id, e.target.value as BookingStatus)
-                          }
-                          className="rounded-xl border border-[#eadde1] bg-white px-3 py-2 text-xs font-bold text-[#7f1734] shadow-sm transition focus:border-[#b75a74] focus:outline-none focus:ring-3 focus:ring-[#7f1734]/5"
-                        >
-                          <option value="pending">Kutilmoqda</option>
-                          <option value="confirmed">Tasdiqlangan</option>
-                          <option value="cancelled">Bekor qilingan</option>
-                        </select>
-                      </td>
-                    </tr>
-                  ))}
+                <tbody className="divide-y divide-[#f1e9ec]">
+                  {filteredBookings.map((booking) => {
+                    const [date, time] = booking.dateTime.split(' ');
+                    return (
+                      <tr key={booking.id} className="group bg-white text-sm transition-all duration-200 hover:bg-[#fff8fa]">
+                        <td className="px-5 py-4">
+                          <div className="flex items-center gap-3">
+                            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-linear-to-br from-[#f2dfe5] to-[#ddb1bf] text-sm font-bold text-[#7f1734] ring-4 ring-[#fbf5f7]">
+                              {booking.clientName.charAt(0).toUpperCase()}
+                            </span>
+                            <div className="min-w-0">
+                              <p className="truncate font-bold text-[#542531]">{booking.clientName}</p>
+                              <p className="mt-0.5 text-xs text-[#ad969d]">Mijoz</p>
+                            </div>
+                          </div>
+                        </td>
+                        <td className="px-5 py-4">
+                          <span className="inline-flex items-center gap-2 font-medium text-[#816973]"><Phone className="h-3.5 w-3.5 text-[#bd8a9a]" />{booking.phone}</span>
+                        </td>
+                        <td className="px-5 py-4"><span className="font-semibold text-[#70565e]">{booking.masterName}</span></td>
+                        <td className="px-5 py-4"><span className="rounded-xl bg-[#f8f1f3] px-3 py-2 font-medium text-[#70565e]">{booking.service}</span></td>
+                        <td className="px-5 py-4">
+                          <div className="flex items-center gap-2">
+                            <span className="grid h-9 w-9 place-items-center rounded-xl bg-[#f8edf1] text-[#9e3153]"><Calendar className="h-4 w-4" /></span>
+                            <div>
+                              <p className="font-bold text-[#70565e]">{date}</p>
+                              {time && <p className="mt-0.5 text-xs font-semibold text-[#b08b96]">{time}</p>}
+                            </div>
+                          </div>
+                        </td>
+                        <td className="px-5 py-4 text-right">
+                          {userRole === 'master' ? (
+                            <select aria-label="Bron holatini o'zgartirish" value={booking.status} onChange={(e) => onStatusChange(booking.id, e.target.value as BookingStatus)} className="ml-auto block rounded-xl border border-[#eadde1] bg-white px-3 py-2.5 text-xs font-bold text-[#7f1734] shadow-sm outline-none transition focus:border-[#b75a74] focus:ring-4 focus:ring-[#7f1734]/5">
+                              <option value="pending">Kutilmoqda</option>
+                              <option value="confirmed">Tasdiqlangan</option>
+                              <option value="cancelled">Bekor qilingan</option>
+                            </select>
+                          ) : (
+                            <StatusBadge status={booking.status} />
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
@@ -246,18 +252,20 @@ export default function Dashboard({
                   <p className="flex items-center gap-2"><Calendar className="h-4 w-4 text-[#b06d80]" /><span>{booking.dateTime}</span></p>
                 </div>
 
-                <div className="border-t border-[#f3edf0] pt-3">
-                  <select
-                    aria-label="Bron holatini o'zgartirish"
-                    value={booking.status}
-                    onChange={(e) => onStatusChange(booking.id, e.target.value as BookingStatus)}
-                    className="w-full rounded-xl border border-[#eadde1] bg-[#fffafb] px-3 py-2.5 text-xs font-bold text-[#7f1734] focus:border-[#b75a74] focus:outline-none"
-                  >
-                    <option value="pending">Holat: Kutilmoqda</option>
-                    <option value="confirmed">Holat: Tasdiqlangan</option>
-                    <option value="cancelled">Holat: Bekor qilingan</option>
-                  </select>
-                </div>
+                {userRole === 'master' && (
+                  <div className="border-t border-[#f3edf0] pt-3">
+                    <select
+                      aria-label="Bron holatini o'zgartirish"
+                      value={booking.status}
+                      onChange={(e) => onStatusChange(booking.id, e.target.value as BookingStatus)}
+                      className="w-full rounded-xl border border-[#eadde1] bg-[#fffafb] px-3 py-2.5 text-xs font-bold text-[#7f1734] focus:border-[#b75a74] focus:outline-none"
+                    >
+                      <option value="pending">Holat: Kutilmoqda</option>
+                      <option value="confirmed">Holat: Tasdiqlangan</option>
+                      <option value="cancelled">Holat: Bekor qilingan</option>
+                    </select>
+                  </div>
+                )}
               </div>
             ))}
           </div>

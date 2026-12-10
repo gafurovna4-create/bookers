@@ -26,6 +26,7 @@ export function App() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isAuthOpen, setIsAuthOpen] = useState(false);
   const [pendingBooking, setPendingBooking] = useState(false);
+  const [selectedService, setSelectedService] = useState<string>('');
   const [authUser, setAuthUser] = useState<AuthUser | null>(() => {
     try {
       const session = localStorage.getItem('bookers-session');
@@ -50,6 +51,12 @@ export function App() {
     };
   }, [authUser]);
 
+  useEffect(() => {
+    if (!isLoading) {
+      localStorage.setItem('bookers-bookings', JSON.stringify(bookings));
+    }
+  }, [bookings, isLoading]);
+
   const handleLogout = () => {
     localStorage.removeItem('bookers-session');
     setAuthUser(null);
@@ -68,9 +75,14 @@ export function App() {
   };
 
   const handleAddBooking = async (input: CreateBookingInput) => {
-    const createdBooking = await createBooking(input);
+    const createdBooking = await createBooking({
+      ...input,
+      createdByRole: authUser?.role,
+      createdByName: authUser?.name,
+    });
     setBookings((prev) => [createdBooking, ...prev]);
     setIsModalOpen(false);
+    setSelectedService('');
   };
 
   const handleAuthenticate = (user: AuthUser) => {
@@ -85,7 +97,8 @@ export function App() {
     else setActiveSection('dashboard');
   };
 
-  const handleRequestBooking = () => {
+  const handleRequestBooking = (serviceName?: string) => {
+    setSelectedService(serviceName ?? '');
     if (!authUser) {
       setPendingBooking(true);
       setIsAuthOpen(true);
@@ -94,6 +107,16 @@ export function App() {
     setIsModalOpen(true);
   };
 
+  const clientBookings =
+    authUser?.role === 'client'
+      ? bookings.filter((booking) =>
+          booking.createdByRole === 'client' &&
+          booking.createdByName?.toLowerCase() === authUser.name.toLowerCase()
+        )
+      : bookings;
+
+  const effectiveRole = authUser?.role ?? 'admin';
+
   const visibleBookings =
     authUser?.role === 'master'
       ? bookings.filter((booking) =>
@@ -101,10 +124,7 @@ export function App() {
           authUser.name.toLowerCase().includes(booking.masterName.toLowerCase())
         )
       : authUser?.role === 'client'
-      ? bookings.filter((booking) =>
-          booking.clientName.toLowerCase().includes(authUser.name.toLowerCase()) ||
-          authUser.name.toLowerCase().includes(booking.clientName.toLowerCase())
-        )
+      ? clientBookings
       : bookings;
 
   const renderContent = () => {
@@ -131,7 +151,9 @@ export function App() {
       case 'services':
         return (
           <ServicesPage
-            bookings={visibleBookings}
+            bookings={authUser?.role === 'client'
+              ? bookings.filter((booking) => booking.createdByRole !== 'client')
+              : bookings}
             onOpenModal={handleRequestBooking}
           />
         );
@@ -142,6 +164,7 @@ export function App() {
             isLoading={isLoading}
             onOpenModal={handleRequestBooking}
             onStatusChange={handleStatusChange}
+            userRole={effectiveRole}
           />
         );
     }
@@ -167,20 +190,22 @@ export function App() {
         isOpen={isSidebarOpen}
         onClose={() => setIsSidebarOpen(false)}
         totalBookings={visibleBookings.length}
-        userName={authUser?.name}
-        userRole={authUser?.role}
+        userName={authUser?.name ?? 'Administrator'}
+        userRole={effectiveRole}
         isGuest={!authUser}
       />
 
       <div className="flex min-w-0 flex-1 flex-col">
         <Header
           onOpenSidebar={() => setIsSidebarOpen(true)}
-          bookings={bookings}
+          bookings={visibleBookings}
           onSelectBookingSection={() => setActiveSection('bookings')}
-          userName={authUser?.name}
+          userName={authUser?.name ?? 'Administrator'}
           onLogout={handleLogout}
           isGuest={!authUser}
           onOpenAuth={() => setIsAuthOpen(true)}
+          userRole={effectiveRole}
+          onStatusChange={handleStatusChange}
         />
 
         <main className="flex-1 p-4 sm:p-6">{renderContent()}</main>
@@ -188,8 +213,14 @@ export function App() {
 
       <AddBookingModal
         isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
+        onClose={() => {
+          setIsModalOpen(false);
+          setSelectedService('');
+        }}
         onAddBooking={handleAddBooking}
+        userRole={effectiveRole}
+        userName={authUser?.name}
+        initialService={selectedService}
       />
     </div>
   );

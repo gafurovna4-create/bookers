@@ -12,6 +12,8 @@ export default function Header({
   onLogout,
   isGuest = false,
   onOpenAuth,
+  userRole,
+  onStatusChange,
 }: HeaderProps) {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
@@ -19,8 +21,16 @@ export default function Header({
   const notificationsRef = useRef<HTMLDivElement>(null);
 
   const pendingNotifications = useMemo(() => {
+    if (userRole === 'client') {
+      return bookings.filter((b) =>
+        b.status === 'confirmed' || b.status === 'cancelled'
+      );
+    }
+    if (userRole === 'admin') {
+      return bookings;
+    }
     return bookings.filter((b) => b.status === 'pending');
-  }, [bookings]);
+  }, [bookings, userRole]);
 
   const unreadCount = useMemo(() => {
     return pendingNotifications.filter((b) => !readIds.includes(b.id)).length;
@@ -68,6 +78,13 @@ export default function Header({
     document.addEventListener('pointerdown', handlePointerDown);
     return () => document.removeEventListener('pointerdown', handlePointerDown);
   }, [isNotificationsOpen]);
+
+  const statusLabels = {
+    pending: 'Kutilmoqda',
+    confirmed: 'Tasdiqlangan',
+    cancelled: 'Bekor qilingan',
+    completed: 'Yakunlangan',
+  };
 
   return (
     <header className="relative flex h-20 items-center justify-between border-b border-rose-100/80 bg-white px-4 sm:px-6">
@@ -154,11 +171,19 @@ export default function Header({
                   <div>
                     <p className="mb-1 text-[9px] font-bold tracking-[0.16em] text-[#b06d80] uppercase">Yangiliklar</p>
                     <h3 className="font-serif text-lg font-bold text-[#542531]">
-                      Bildirishnomalar
+                      {userRole === 'admin'
+                        ? 'Bronlar faoliyati'
+                        : userRole === 'master'
+                          ? 'Bron so‘rovlari'
+                          : 'Broningiz holati'}
                     </h3>
                     <p className="mt-0.5 text-xs text-[#9b8189]">
                       {unreadCount > 0
-                        ? `${unreadCount} ta yangi kutilayotgan bron`
+                        ? userRole === 'client'
+                          ? `${unreadCount} ta bron holati yangilandi`
+                          : userRole === 'admin'
+                            ? `${unreadCount} ta bron faoliyati`
+                            : `${unreadCount} ta yangi kutilayotgan bron`
                         : 'Yangi bildirishnoma yo‘q'}
                     </p>
                   </div>
@@ -183,7 +208,9 @@ export default function Header({
                       <CheckCheck className="h-5 w-5" />
                     </span>
                     <p className="mt-3 text-xs font-medium text-[#9b8189]">
-                      Hozircha kutilayotgan bronlar mavjud emas.
+                      {userRole === 'admin'
+                        ? 'Bronlar faoliyati hali mavjud emas.'
+                        : 'Hozircha kutilayotgan bronlar mavjud emas.'}
                     </p>
                   </div>
                 ) : (
@@ -213,6 +240,35 @@ export default function Header({
                         <p className="mt-2 text-[11px] text-[#9b8189]">
                           {item.dateTime} <span className="mx-1 text-[#d2bdc3]">•</span> {item.masterName}
                         </p>
+                        {userRole === 'admin' && (
+                          <span className="mt-3 inline-flex rounded-full bg-[#f4edf6] px-2.5 py-1 text-[10px] font-bold text-[#67439a]">
+                            {statusLabels[item.status]}
+                          </span>
+                        )}
+                        {userRole === 'master' && item.status === 'pending' && onStatusChange && (
+                          <div className="mt-3 flex gap-2">
+                            <button
+                              type="button"
+                              onClick={(event) => {
+                                event.stopPropagation();
+                                onStatusChange(item.id, 'confirmed');
+                              }}
+                              className="flex-1 rounded-xl bg-emerald-600 px-3 py-2 text-xs font-bold text-white transition hover:bg-emerald-700"
+                            >
+                              Tasdiqlash
+                            </button>
+                            <button
+                              type="button"
+                              onClick={(event) => {
+                                event.stopPropagation();
+                                onStatusChange(item.id, 'cancelled');
+                              }}
+                              className="flex-1 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-bold text-rose-700 transition hover:bg-rose-100"
+                            >
+                              Bekor qilish
+                            </button>
+                          </div>
+                        )}
                       </div>
                     );
                   })
@@ -248,10 +304,13 @@ export default function Header({
         >
           {isGuest ? (
             <>
-              <span className="grid h-10 min-w-10 place-items-center rounded-full bg-[#f5e7eb] px-3 text-sm font-bold text-[#963650]">
-                Mehmon
+              <span className="relative grid h-10 w-10 shrink-0 place-items-center rounded-full bg-linear-to-br from-[#78182f] via-[#9e3153] to-[#bd6d85] text-sm font-bold text-white shadow-[0_8px_18px_rgba(127,23,52,.18)] ring-2 ring-white">
+                AD
               </span>
-              <span className="hidden text-sm font-bold text-[#963650] sm:block">Kirish</span>
+              <span className="hidden min-w-22 text-left sm:block">
+                <span className="block text-base font-bold text-[#542531]">Administrator</span>
+                <span className="mt-0.5 block text-sm font-medium text-[#9b8189]">Kirish / Ro‘yxatdan o‘tish</span>
+              </span>
             </>
           ) : (
             <>

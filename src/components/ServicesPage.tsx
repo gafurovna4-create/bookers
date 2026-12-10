@@ -95,6 +95,12 @@ export default function ServicesPage({
     });
   }, [selectedCategory, searchQuery]);
 
+  const getServiceBookings = (serviceName: string) => {
+    return bookings
+      .filter((booking) => booking.service === serviceName)
+      .sort((a, b) => a.dateTime.localeCompare(b.dateTime));
+  };
+
   // Ushbu xizmatga necha marta bron qilinganini hisoblash
   const getServiceUsageCount = (serviceName: string) => {
     return bookings.filter((b) => b.service === serviceName).length;
@@ -118,7 +124,7 @@ export default function ServicesPage({
 
         <button
           type="button"
-          onClick={onOpenModal}
+          onClick={() => onOpenModal()}
           className="group inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-linear-to-r from-[#78182f] to-[#b83d65] px-5 text-base font-bold text-white shadow-[0_12px_28px_rgba(127,23,52,.22)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_16px_32px_rgba(127,23,52,.28)] active:translate-y-0"
         >
           <CalendarPlus className="h-6 w-6 transition-transform duration-300 group-hover:scale-110" />
@@ -175,6 +181,7 @@ export default function ServicesPage({
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
           {filteredServices.map((service, index) => {
             const bookingsCount = getServiceUsageCount(service.name);
+            const serviceBookings = getServiceBookings(service.name);
 
             return (
               <article
@@ -202,6 +209,17 @@ export default function ServicesPage({
                   <p className="mt-2 text-base leading-relaxed text-[#9b8189]">
                     {service.description}
                   </p>
+
+                  {serviceBookings.length > 0 && (
+                    <div className="mt-3 space-y-1.5 rounded-xl bg-[#fcf9fa] p-3 text-sm text-[#70565e]">
+                      {serviceBookings.map((booking) => (
+                        <div key={booking.id} className="flex items-center justify-between gap-2">
+                          <span className="truncate font-bold">{booking.masterName}</span>
+                          <span className="shrink-0 text-xs text-[#9b8189]">{booking.dateTime}</span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
 
                 <div className="relative mt-5 space-y-3 border-t border-[#f1e7ea] pt-4">
@@ -219,9 +237,41 @@ export default function ServicesPage({
                     </span>
                   </div>
 
+                  <div className="max-h-20 overflow-hidden rounded-lg border border-[#f1e7ea] bg-[#fcf9fa] p-3 text-sm text-[#542531]">
+                    {serviceBookings.length === 0 ? (
+                      <p className="text-center text-[#9b8189]">
+                        Hozircha bronlar yo‘q
+                      </p>
+                    ) : (
+                      <div className="flex flex-col gap-2">
+                        {serviceBookings.map((booking, idx) => (
+                          <div
+                            key={booking.id}
+                            className={`flex items-center gap-2 rounded-lg p-2 text-sm font-medium transition-all duration-300 ${
+                              idx === 0
+                                ? 'bg-[#f5eaf0] text-[#a33a58]'
+                                : 'hover:bg-[#f1e6e9] text-[#542531]'
+                            }`}
+                          >
+                            <Clock className="h-4 w-4" />
+                            <span>
+                              {new Date(booking.dateTime).toLocaleString('uz-UZ', {
+                                hour: 'numeric',
+                                minute: 'numeric',
+                                day: 'numeric',
+                                month: 'numeric',
+                                year: 'numeric',
+                              })}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
                   <button
                     type="button"
-                    onClick={onOpenModal}
+                    onClick={() => onOpenModal(service.name)}
                     className="group/button flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-[#ead4da] bg-[#fbf4f6] text-sm font-bold text-[#963650] transition-all duration-300 hover:-translate-y-0.5 hover:border-[#8e2445] hover:bg-[#8e2445] hover:text-white hover:shadow-[0_10px_22px_rgba(142,36,69,.18)]"
                   >
                     <CalendarPlus className="h-4 w-4 transition-transform duration-300 group-hover/button:rotate-6" />

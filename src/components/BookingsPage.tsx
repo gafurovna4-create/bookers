@@ -5,12 +5,11 @@ import {
   Plus,
   Scissors,
   Search,
-  Trash2,
   User,
 } from 'lucide-react';
 
 import StatusBadge from './StatusBadge';
-import type { BookingsPageProps, BookingStatus, FilterStatus } from './dashboard/types/booking';
+import type { BookingsPageProps, FilterStatus } from './dashboard/types/booking';
 
 const filterTabs: { id: FilterStatus; label: string }[] = [
   { id: 'all', label: 'Barchasi' },
@@ -23,8 +22,6 @@ export default function BookingsPage({
   bookings,
   isLoading,
   onOpenModal,
-  onStatusChange,
-  onDeleteBooking,
   userRole,
 }: BookingsPageProps) {
   const [searchQuery, setSearchQuery] = useState('');
@@ -58,6 +55,16 @@ export default function BookingsPage({
     });
   }, [bookings, statusFilter, masterFilter, searchQuery]);
 
+  const masterBookings = useMemo(
+    () => filteredBookings.filter((booking) => booking.createdByRole === 'master'),
+    [filteredBookings]
+  );
+
+  const clientBookings = useMemo(
+    () => filteredBookings.filter((booking) => booking.createdByRole !== 'master'),
+    [filteredBookings]
+  );
+
   return (
     <div className="animate-fade-up space-y-5 sm:space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
@@ -74,16 +81,14 @@ export default function BookingsPage({
           </p>
         </div>
 
-        {!isMaster && (
-          <button
-            type="button"
-            onClick={onOpenModal}
-            className="group inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-linear-to-r from-[#78182f] to-[#b83d65] px-5 text-sm font-bold text-white shadow-[0_12px_28px_rgba(127,23,52,.22)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_16px_32px_rgba(127,23,52,.28)] active:translate-y-0"
-          >
-            <Plus className="h-4 w-4 transition-transform duration-300 group-hover:rotate-90" />
-            Yangi bron
-          </button>
-        )}
+        <button
+          type="button"
+          onClick={onOpenModal}
+          className="group inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-linear-to-r from-[#78182f] to-[#b83d65] px-5 text-sm font-bold text-white shadow-[0_12px_28px_rgba(127,23,52,.22)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_16px_32px_rgba(127,23,52,.28)] active:translate-y-0"
+        >
+          <Plus className="h-4 w-4 transition-transform duration-300 group-hover:rotate-90" />
+          {isClient ? 'Bron qilish' : 'Yangi bron'}
+        </button>
       </div>
 
       <div className="rounded-[22px] border border-[#eadfe3] bg-white/90 p-3 shadow-[0_10px_35px_rgba(93,48,61,.06)] backdrop-blur sm:p-4">
@@ -160,86 +165,148 @@ export default function BookingsPage({
         </div>
       ) : (
         <>
-          <div className="hidden overflow-hidden rounded-[22px] border border-[#eadfe3] bg-white shadow-[0_12px_36px_rgba(93,48,61,.07)] md:block">
+          <div className="hidden overflow-hidden rounded-[26px] border border-[#eadfe3] bg-white shadow-[0_14px_42px_rgba(93,48,61,.08)] md:block">
             <div className="overflow-x-auto">
-              <table className="w-full border-collapse text-left text-sm">
-                <thead className="bg-[#faf6f7] text-[10px] font-bold tracking-[0.12em] text-[#a48d93] uppercase">
+              <table className="w-full min-w-220 border-collapse text-left text-sm">
+                <thead className="bg-linear-to-r from-[#faf6f7] to-[#fffafa] text-[10px] font-bold tracking-[0.14em] text-[#a48d93] uppercase">
                   <tr>
                     <th className="px-5 py-4">Mijoz</th>
                     <th className="px-5 py-4">Telefon</th>
                     <th className="px-5 py-4">Master</th>
                     <th className="px-5 py-4">Xizmat</th>
                     <th className="px-5 py-4">Sana va vaqt</th>
-                    <th className="px-5 py-4">Holat</th>
-                    <th className="px-5 py-4 text-right">Boshqarish</th>
+                    <th className="px-5 py-4 text-right">Holat</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#f3edef]">
-                  {filteredBookings.map((booking, index) => (
-                    <tr
-                      key={booking.id}
-                      style={{ animationDelay: `${index * 55}ms` }}
-                      className="animate-fade-up transition-all duration-300 hover:bg-[#fdf7f8]"
-                    >
-                      <td className="px-5 py-4">
-                        <div className="flex items-center gap-3">
-                          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-linear-to-br from-[#f1dce3] to-[#dcaabc] text-xs font-bold text-[#7f1734]">
-                            {booking.clientName.charAt(0).toUpperCase()}
-                          </span>
-                          <span className="font-bold text-[#542531]">
-                            {booking.clientName}
-                          </span>
-                        </div>
-                      </td>
-                      <td className="px-5 py-4 font-medium text-[#7d6970]">
-                        {booking.phone}
-                      </td>
-                      <td className="px-5 py-4 text-[#70565e]">
-                        {booking.masterName}
-                      </td>
-                      <td className="px-5 py-4 text-[#70565e]">
-                        {booking.service}
-                      </td>
-                      <td className="px-5 py-4 whitespace-nowrap text-[#70565e]">
-                        {booking.dateTime}
-                      </td>
-                      <td className="px-5 py-4">
-                        <StatusBadge status={booking.status} />
-                      </td>
-                      <td className="px-5 py-4">
-                        <div className="flex items-center justify-end gap-2">
-                          {!isClient && (
-                            <select
-                              aria-label="Holatni o'zgartirish"
-                              value={booking.status}
-                              onChange={(e) =>
-                                onStatusChange(
-                                  booking.id,
-                                  e.target.value as BookingStatus
-                                )
-                              }
-                              className="rounded-lg border border-[#eadfe3] bg-white px-2.5 py-2 text-xs font-bold text-[#70565e] outline-none transition focus:border-[#b85c78] focus:ring-4 focus:ring-[#a93d60]/10"
-                            >
-                              <option value="pending">Kutilmoqda</option>
-                              <option value="confirmed">Tasdiqlangan</option>
-                              <option value="cancelled">Bekor qilingan</option>
-                            </select>
-                          )}
-                          {isAdmin && (
-                            <button
-                              type="button"
-                              onClick={() => onDeleteBooking(booking.id)}
-                              title="Bronni o'chirish"
-                              aria-label="Bronni o'chirish"
-                              className="grid h-9 w-9 place-items-center rounded-lg text-[#b59aa2] transition-all hover:rotate-6 hover:bg-rose-50 hover:text-rose-600"
-                            >
-                              <Trash2 className="h-4 w-4" />
-                            </button>
-                          )}
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
+                  {isAdmin ? (
+                    <>
+                      <tr>
+                        <td colSpan={6} className="bg-[#fdf5f7] px-5 py-3">
+                          <div className="flex items-center justify-between">
+                            <span className="text-sm font-bold text-[#7f1734]">
+                              Master bronlari
+                            </span>
+                            <span className="rounded-full bg-[#eedfe3] px-2.5 py-1 text-xs font-bold text-[#963650]">
+                              {masterBookings.length}
+                            </span>
+                          </div>
+                        </td>
+                      </tr>
+                      {masterBookings.map((booking, index) => (
+                        <tr
+                          key={booking.id}
+                          style={{ animationDelay: `${index * 55}ms` }}
+                          className="animate-fade-up transition-all duration-300 hover:bg-[#fdf7f8]"
+                        >
+                          <td className="px-5 py-4">
+                            <div className="flex items-center gap-3">
+                              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-linear-to-br from-[#f1dce3] to-[#dcaabc] text-xs font-bold text-[#7f1734]">
+                                {booking.clientName.charAt(0).toUpperCase()}
+                              </span>
+                              <span className="font-bold text-[#542531]">
+                                {booking.clientName}
+                              </span>
+                            </div>
+                          </td>
+                          <td className="px-5 py-4 font-medium text-[#7d6970]">
+                            {booking.phone}
+                          </td>
+                          <td className="px-5 py-4 text-[#70565e]">
+                            {booking.masterName}
+                          </td>
+                          <td className="px-5 py-4 text-[#70565e]">
+                            {booking.service}
+                          </td>
+                          <td className="px-5 py-4 whitespace-nowrap text-[#70565e]">
+                            {booking.dateTime}
+                          </td>
+                          <td className="px-5 py-4">
+                            <StatusBadge status={booking.status} />
+                          </td>
+                        </tr>
+                      ))}
+                      <tr>
+                        <td colSpan={6} className="bg-[#f7f4ff] px-5 py-3">
+                          <div className="flex items-center justify-between">
+                            <span className="text-sm font-bold text-[#67439a]">
+                              Mijozlar bronlari
+                            </span>
+                            <span className="rounded-full bg-[#ebe5f7] px-2.5 py-1 text-xs font-bold text-[#67439a]">
+                              {clientBookings.length}
+                            </span>
+                          </div>
+                        </td>
+                      </tr>
+                      {clientBookings.map((booking, index) => (
+                        <tr
+                          key={booking.id}
+                          style={{ animationDelay: `${index * 55}ms` }}
+                          className="animate-fade-up transition-all duration-300 hover:bg-[#fdf7f8]"
+                        >
+                          <td className="px-5 py-4">
+                            <div className="flex items-center gap-3">
+                              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-linear-to-br from-[#eee8fa] to-[#cbbade] text-xs font-bold text-[#67439a]">
+                                {booking.clientName.charAt(0).toUpperCase()}
+                              </span>
+                              <span className="font-bold text-[#542531]">
+                                {booking.clientName}
+                              </span>
+                            </div>
+                          </td>
+                          <td className="px-5 py-4 font-medium text-[#7d6970]">
+                            {booking.phone}
+                          </td>
+                          <td className="px-5 py-4 text-[#70565e]">
+                            {booking.masterName}
+                          </td>
+                          <td className="px-5 py-4 text-[#70565e]">
+                            {booking.service}
+                          </td>
+                          <td className="px-5 py-4 whitespace-nowrap text-[#70565e]">
+                            {booking.dateTime}
+                          </td>
+                          <td className="px-5 py-4">
+                            <StatusBadge status={booking.status} />
+                          </td>
+                        </tr>
+                      ))}
+                    </>
+                  ) : (
+                    filteredBookings.map((booking, index) => (
+                      <tr
+                        key={booking.id}
+                        style={{ animationDelay: `${index * 55}ms` }}
+                        className="animate-fade-up transition-all duration-300 hover:bg-[#fdf7f8]"
+                      >
+                        <td className="px-5 py-4">
+                          <div className="flex items-center gap-3">
+                            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-linear-to-br from-[#f1dce3] to-[#dcaabc] text-xs font-bold text-[#7f1734]">
+                              {booking.clientName.charAt(0).toUpperCase()}
+                            </span>
+                            <span className="font-bold text-[#542531]">
+                              {booking.clientName}
+                            </span>
+                          </div>
+                        </td>
+                        <td className="px-5 py-4 font-medium text-[#7d6970]">
+                          {booking.phone}
+                        </td>
+                        <td className="px-5 py-4 text-[#70565e]">
+                          {booking.masterName}
+                        </td>
+                        <td className="px-5 py-4 text-[#70565e]">
+                          {booking.service}
+                        </td>
+                        <td className="px-5 py-4 whitespace-nowrap text-[#70565e]">
+                          {booking.dateTime}
+                        </td>
+                        <td className="px-5 py-4">
+                          <StatusBadge status={booking.status} />
+                        </td>
+                      </tr>
+                    ))
+                  )}
                 </tbody>
               </table>
             </div>
@@ -284,33 +351,6 @@ export default function BookingsPage({
                     <span>{booking.dateTime}</span>
                   </p>
                 </div>
-
-                {!isClient && (
-                  <div className="mt-3 flex gap-2">
-                    <select
-                      aria-label="Holatni o'zgartirish"
-                      value={booking.status}
-                      onChange={(e) =>
-                        onStatusChange(booking.id, e.target.value as BookingStatus)
-                      }
-                      className="h-10 min-w-0 flex-1 rounded-xl border border-[#eadfe3] bg-white px-3 text-xs font-bold text-[#70565e] outline-none focus:border-[#b85c78]"
-                    >
-                      <option value="pending">Holat: Kutilmoqda</option>
-                      <option value="confirmed">Holat: Tasdiqlangan</option>
-                      <option value="cancelled">Holat: Bekor qilingan</option>
-                    </select>
-                    {isAdmin && (
-                      <button
-                        type="button"
-                        onClick={() => onDeleteBooking(booking.id)}
-                        aria-label="Bronni o'chirish"
-                        className="grid h-10 w-10 place-items-center rounded-xl border border-[#eadfe3] text-[#b59aa2] transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600"
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </button>
-                    )}
-                  </div>
-                )}
               </div>
             ))}
           </div>

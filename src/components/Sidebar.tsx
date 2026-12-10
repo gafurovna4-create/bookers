@@ -23,7 +23,7 @@ export default function Sidebar({
     master: 'Master',
     client: 'Mijoz',
   };
-  const profileLabel = isGuest ? 'Mehmon foydalanuvchi' : roleLabels[userRole ?? 'client'];
+  const profileLabel = isGuest ? 'Administrator' : roleLabels[userRole ?? 'client'];
   const initials = userName
     .split(' ')
     .map((part) => part[0])
