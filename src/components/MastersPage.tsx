@@ -78,14 +78,14 @@ export default function MastersPage({
     <div className="animate-fade-up space-y-5 sm:space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="mb-1 text-[11px] font-bold tracking-[0.16em] text-[#9d5267] uppercase">
+          <p className="mb-1 text-[20px] font-bold tracking-[0.16em] text-[#9d5267] uppercase">
             Jamoamiz
           </p>
-          <h1 className="font-serif text-2xl font-bold tracking-tight text-[#542531] sm:text-3xl">
+          <h1 className="font-serif text-5xl font-bold tracking-tight text-[#542531] sm:text-5xl">
             Salon masterlari{' '} 
             <span className="text-[#b43e64]">({filteredMasters.length})</span>
           </h1>
-          <p className="mt-1.5 text-sm text-[#9b8189]">
+          <p className="mt-1.5 text-xl text-[#9b8189]">
             Mutaxassislar jamoasi va bandlik holati
           </p>
         </div>
@@ -95,7 +95,7 @@ export default function MastersPage({
           onClick={onOpenModal}
           className="group inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-linear-to-r from-[#78182f] to-[#b83d65] px-5 text-sm font-bold text-white shadow-[0_12px_28px_rgba(127,23,52,.22)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_16px_32px_rgba(127,23,52,.28)] active:translate-y-0"
         >
-          <CalendarPlus className="h-4 w-4 transition-transform duration-300 group-hover:scale-110" />
+          <CalendarPlus className="h-6 w-6 transition-transform duration-300 group-hover:scale-110" />
           Masterga bron yozish
         </button>
       </div>

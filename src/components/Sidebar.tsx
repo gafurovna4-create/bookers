@@ -32,8 +32,8 @@ export default function Sidebar({ activeSection, onSelectSection, isOpen, onClos
               <Scissors className="h-5 w-5" />
             </div>
             <div>
-              <span className="font-serif text-[20px] font-bold tracking-tight text-[#64132f]">BOOKERS</span>
-              <p className="mt-0.5 text-[10px] font-bold tracking-[.18em] text-[#b08b96] uppercase">Salon Admin</p>
+              <span className="font-serif text-[22px] font-bold tracking-tight text-[#64132f]">BOOKERS</span>
+              <p className="mt-0.5 text-xs font-bold tracking-[.18em] text-[#b08b96] uppercase">Salon Admin</p>
             </div>
           </div>
 
@@ -51,7 +51,7 @@ export default function Sidebar({ activeSection, onSelectSection, isOpen, onClos
               <button
                 key={item.id}
                 onClick={() => handleSelect(item.id)}
-                className={`group flex w-full items-center justify-between rounded-2xl px-4 py-3.5 text-sm font-semibold transition-all duration-200 ${isActive ? 'bg-linear-to-r from-[#7f1734] to-[#a82d51] text-white shadow-[0_10px_24px_rgba(127,23,52,.18)] -translate-y-px' : 'text-[#806770] hover:translate-x-1 hover:bg-[#f8eff2] hover:text-[#7f1734]'}`}
+                className={`group flex w-full items-center justify-between rounded-2xl px-4 py-3.5 text-lg font-semibold transition-all duration-200 ${isActive ? 'bg-linear-to-r from-[#7f1734] to-[#a82d51] text-white shadow-[0_10px_24px_rgba(127,23,52,.18)] -translate-y-px' : 'text-[#806770] hover:translate-x-1 hover:bg-[#f8eff2] hover:text-[#7f1734]'}`}
               >
                 <span className="flex items-center gap-3">
                   <span className={`flex h-8 w-8 items-center justify-center rounded-xl transition ${isActive ? 'bg-white/15' : 'bg-[#f5eff1] group-hover:bg-white'}`}>

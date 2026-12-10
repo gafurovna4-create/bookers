@@ -61,7 +61,7 @@ export default function Dashboard({
             <span className="h-px w-8 bg-[#c99aaa]" />
             Bugungi faoliyat
           </div>
-          <h1 className="font-serif text-3xl font-bold tracking-tight text-[#542531] sm:text-[38px]">
+          <h1 className="font-serif text-5xl font-bold tracking-tight text-[#542531] sm:text-5xl">
             Broningizni nazorat qiling
           </h1>
           <p className="mt-2 text-sm text-[#9b8189]">

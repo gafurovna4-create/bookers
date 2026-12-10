@@ -61,11 +61,11 @@ export default function BookingsPage({
           <p className="mb-1 text-[11px] font-bold tracking-[0.16em] text-[#9d5267] uppercase">
             Bron boshqaruvi
           </p>
-          <h1 className="font-serif text-2xl font-bold tracking-tight text-[#542531] sm:text-3xl">
+          <h1 className="font-serif text-4xl font-bold tracking-tight text-[#542531] sm:text-5xl">
             Barcha bronlar{' '}
             <span className="text-[#b43e64]">({filteredBookings.length})</span>
           </h1>
-          <p className="mt-1.5 text-sm text-[#9b8189]">
+          <p className="mt-1.5 text-xl text-[#9b8189]">
             Bronlarni holat va master bo‘yicha saralang
           </p>
         </div>

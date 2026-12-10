@@ -122,7 +122,7 @@ export default function AddBookingModal({
               className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 focus:border-rose-500 focus:outline-none"
             />
             {errors.clientName && (
-              <p className="mt-1 text-xs text-rose-600">
+              <p className="mt-1 text-xl text-rose-600">
                 {errors.clientName.message}
               </p>
             )}
@@ -140,7 +140,7 @@ export default function AddBookingModal({
               className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 focus:border-rose-500 focus:outline-none"
             />
             {errors.phone && (
-              <p className="mt-1 text-xs text-rose-600">
+              <p className="mt-1 text-xl text-rose-600">
                 {errors.phone.message}
               </p>
             )}
@@ -164,7 +164,7 @@ export default function AddBookingModal({
                 ))}
               </select>
               {errors.masterName && (
-                <p className="mt-1 text-xs text-rose-600">
+                <p className="mt-1 text-xl text-rose-600">
                   {errors.masterName.message}
                 </p>
               )}
@@ -186,7 +186,7 @@ export default function AddBookingModal({
                 ))}
               </select>
               {errors.service && (
-                <p className="mt-1 text-xs text-rose-600">
+                <p className="mt-1 text-xl text-rose-600">
                   {errors.service.message}
                 </p>
               )}
@@ -205,7 +205,7 @@ export default function AddBookingModal({
                 className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 focus:border-rose-500 focus:outline-none"
               />
               {errors.date && (
-                <p className="mt-1 text-xs text-rose-600">
+                <p className="mt-1 text-xl text-rose-600">
                   {errors.date.message}
                 </p>
               )}
@@ -221,7 +221,7 @@ export default function AddBookingModal({
                 className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 focus:border-rose-500 focus:outline-none"
               />
               {errors.time && (
-                <p className="mt-1 text-xs text-rose-600">
+                <p className="mt-1 text-xl text-rose-600">
                   {errors.time.message}
                 </p>
               )}

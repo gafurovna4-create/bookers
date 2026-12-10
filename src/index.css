@@ -99,3 +99,90 @@ select {
 .animate-bell-soft {
   animation: bell-soft .5s ease-in-out both;
 }
+
+@media (min-width: 768px) {
+  aside {
+    min-width: 260px;
+  }
+
+  aside button,
+  aside nav button {
+    font-size: 18px !important;
+  }
+
+  aside p,
+  aside span {
+    font-size: 15px !important;
+  }
+
+  aside [class*="text-["],
+  aside [class~="text-xs"] {
+    font-size: 15px !important;
+  }
+
+  header h2 {
+    font-size: 22px !important;
+  }
+
+  header button,
+  header input,
+  header p,
+  header span {
+    font-size: 16px !important;
+  }
+
+  main p,
+  main td,
+  main th,
+  main button,
+  main input,
+  main select,
+  main label,
+  main span {
+    font-size: 17px !important;
+  }
+
+  main h1 {
+    font-size: 48px !important;
+    line-height: 1.1 !important;
+  }
+
+  main h2 {
+    font-size: 26px !important;
+  }
+
+  main h3 {
+    font-size: 24px !important;
+  }
+
+  main th {
+    font-size: 14px !important;
+  }
+
+  main [class*="text-[9px]"],
+  main [class*="text-[10px]"],
+  main [class*="text-[11px]"],
+  main [class*="text-xs"] {
+    font-size: 14px !important;
+  }
+
+  main [class*="text-sm"] {
+    font-size: 17px !important;
+  }
+
+  main [class*="text-base"] {
+    font-size: 19px !important;
+  }
+
+  main [class*="text-lg"] {
+    font-size: 21px !important;
+  }
+
+  main [class*="text-xl"] {
+    font-size: 22px !important;
+  }
+
+  main [class*="text-2xl"] {
+    font-size: 26px !important;
+  }
+}

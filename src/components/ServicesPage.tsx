@@ -104,14 +104,14 @@ export default function ServicesPage({
     <div className="animate-fade-up space-y-5 sm:space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="mb-1 text-[11px] font-bold tracking-[0.16em] text-[#9d5267] uppercase">
+          <p className="mb-1 text-[20px] font-bold tracking-[0.16em] text-[#9d5267] uppercase">
             Xizmatlar menyusi
           </p>
-          <h1 className="font-serif text-2xl font-bold tracking-tight text-[#542531] sm:text-3xl">
+          <h1 className="font-serif text-5xl font-bold tracking-tight text-[#542531] sm:text-5xl">
             Salon xizmatlari{' '}
             <span className="text-[#b43e64]">({filteredServices.length})</span>
           </h1>
-          <p className="mt-1.5 text-sm text-[#9b8189]">
+          <p className="mt-1.5 text-xl text-[#9b8189]">
             Narxlar, davomiylik va xizmatlar haqida ma’lumot
           </p>
         </div>
@@ -119,9 +119,9 @@ export default function ServicesPage({
         <button
           type="button"
           onClick={onOpenModal}
-          className="group inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-linear-to-r from-[#78182f] to-[#b83d65] px-5 text-sm font-bold text-white shadow-[0_12px_28px_rgba(127,23,52,.22)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_16px_32px_rgba(127,23,52,.28)] active:translate-y-0"
+          className="group inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-linear-to-r from-[#78182f] to-[#b83d65] px-5 text-base font-bold text-white shadow-[0_12px_28px_rgba(127,23,52,.22)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_16px_32px_rgba(127,23,52,.28)] active:translate-y-0"
         >
-          <CalendarPlus className="h-4 w-4 transition-transform duration-300 group-hover:scale-110" />
+          <CalendarPlus className="h-6 w-6 transition-transform duration-300 group-hover:scale-110" />
           Xizmatga bron qilish
         </button>
       </div>
@@ -136,7 +136,7 @@ export default function ServicesPage({
                   key={tab.id}
                   type="button"
                   onClick={() => setSelectedCategory(tab.id)}
-                  className={`shrink-0 rounded-xl px-4 py-2.5 text-sm font-bold transition-all duration-300 ${
+                  className={`shrink-0 rounded-xl px-4 py-2.5 text-base font-bold transition-all duration-300 ${
                     isActive
                       ? 'bg-[#821936] text-white shadow-[0_8px_18px_rgba(130,25,54,.18)]'
                       : 'bg-[#f8f3f4] text-[#876b73] hover:-translate-y-0.5 hover:bg-[#f1e6e9] hover:text-[#7f1734]'
@@ -155,7 +155,7 @@ export default function ServicesPage({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Xizmat nomini qidirish..."
-              className="h-11 w-full rounded-xl border border-[#eadfe3] bg-[#fcf9fa] pr-4 pl-10 text-sm text-[#542531] outline-none transition placeholder:text-[#baa7ac] focus:border-[#b85c78] focus:bg-white focus:ring-4 focus:ring-[#a93d60]/10"
+              className="h-11 w-full rounded-xl border border-[#eadfe3] bg-[#fcf9fa] pr-4 pl-10 text-base text-[#542531] outline-none transition placeholder:text-[#baa7ac] focus:border-[#b85c78] focus:bg-white focus:ring-4 focus:ring-[#a93d60]/10"
             />
           </div>
         </div>
@@ -186,34 +186,34 @@ export default function ServicesPage({
 
                 <div className="relative">
                   <div className="flex items-start justify-between gap-3">
-                    <span className="inline-flex items-center gap-1.5 rounded-xl border border-[#eedfe3] bg-[#fbf5f7] px-2.5 py-1.5 text-xs font-bold text-[#963650]">
+                    <span className="inline-flex items-center gap-1.5 rounded-xl border border-[#eedfe3] bg-[#fbf5f7] px-2.5 py-1.5 text-sm font-bold text-[#963650]">
                       <Sparkles className="h-3.5 w-3.5 transition-transform duration-300 group-hover:rotate-12 group-hover:scale-110" />
                       {categoryLabels[service.category]}
                     </span>
 
-                    <span className="grid h-9 min-w-9 place-items-center rounded-full bg-[#f8edf1] px-2 text-[11px] font-bold text-[#963650] ring-1 ring-[#e7ccd4]">
+                    <span className="grid h-9 min-w-9 place-items-center rounded-full bg-[#f8edf1] px-2 text-sm font-bold text-[#963650] ring-1 ring-[#e7ccd4]">
                       {bookingsCount}
                     </span>
                   </div>
 
-                  <h3 className="mt-5 font-serif text-lg font-bold leading-snug text-[#542531] transition-colors duration-300 group-hover:text-[#8e2445]">
+                  <h3 className="mt-5 font-serif text-2xl font-bold leading-snug text-[#542531] transition-colors duration-300 group-hover:text-[#8e2445]">
                     {service.name}
                   </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-[#9b8189]">
+                  <p className="mt-2 text-base leading-relaxed text-[#9b8189]">
                     {service.description}
                   </p>
                 </div>
 
                 <div className="relative mt-5 space-y-3 border-t border-[#f1e7ea] pt-4">
                   <div className="flex items-center justify-between gap-3">
-                    <span className="flex items-center gap-2 text-sm font-bold text-[#542531]">
+                    <span className="flex items-center gap-2 text-base font-bold text-[#542531]">
                       <span className="grid h-8 w-8 place-items-center rounded-lg bg-[#f5eaf0] text-[#a33a58]">
                         <Tag className="h-4 w-4" />
                       </span>
                       {service.price}
                     </span>
 
-                    <span className="flex items-center gap-1.5 rounded-lg bg-[#fcf9fa] px-2.5 py-2 text-xs font-bold text-[#7d6970]">
+                    <span className="flex items-center gap-1.5 rounded-lg bg-[#fcf9fa] px-2.5 py-2 text-sm font-bold text-[#7d6970]">
                       <Clock className="h-3.5 w-3.5 text-[#b7778b]" />
                       {service.duration}
                     </span>
@@ -222,7 +222,7 @@ export default function ServicesPage({
                   <button
                     type="button"
                     onClick={onOpenModal}
-                    className="group/button flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-[#ead4da] bg-[#fbf4f6] text-xs font-bold text-[#963650] transition-all duration-300 hover:-translate-y-0.5 hover:border-[#8e2445] hover:bg-[#8e2445] hover:text-white hover:shadow-[0_10px_22px_rgba(142,36,69,.18)]"
+                    className="group/button flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-[#ead4da] bg-[#fbf4f6] text-sm font-bold text-[#963650] transition-all duration-300 hover:-translate-y-0.5 hover:border-[#8e2445] hover:bg-[#8e2445] hover:text-white hover:shadow-[0_10px_22px_rgba(142,36,69,.18)]"
                   >
                     <CalendarPlus className="h-4 w-4 transition-transform duration-300 group-hover/button:rotate-6" />
                     Bron qilish

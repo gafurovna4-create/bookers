@@ -39,7 +39,7 @@ export default function Header({
   };
 
   return (
-    <header className="relative flex h-16 items-center justify-between border-b border-rose-100/80 bg-white px-4 sm:px-6">
+    <header className="relative flex h-20 items-center justify-between border-b border-rose-100/80 bg-white px-4 sm:px-6">
       {/* Chap tomon: Mobil menyu + Sahifa nomi */}
       <div className="flex items-center gap-3">
         <button
@@ -50,7 +50,7 @@ export default function Header({
         >
           <Menu className="h-5 w-5" />
         </button>
-        <h2 className="text-base font-semibold text-slate-800">
+        <h2 className="text-2xl font-semibold text-slate-800">
           Admin Panel
         </h2>
       </div>
@@ -60,7 +60,7 @@ export default function Header({
         {/* Ochiladigan qidiruv inputi */}
         {isSearchOpen && (
           <div className="flex items-center rounded-full border border-rose-200 bg-rose-50/50 px-3 py-1.5 transition">
-            <Search className="mr-2 h-4 w-4 text-rose-500" />
+            <Search className="mr-2 h-6 w-6 text-rose-500" />
             <input
               type="text"
               autoFocus
@@ -88,7 +88,7 @@ export default function Header({
             aria-label="Qidiruv"
             className="flex h-10 w-10 items-center justify-center rounded-full border border-rose-100 bg-rose-50/40 text-slate-600 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600"
           >
-            <Search className="h-4 w-4" />
+            <Search className="h-6 w-6" />
           </button>
         )}
 
@@ -212,14 +212,14 @@ export default function Header({
           aria-label="Profil menyusi"
           className="group flex items-center gap-2.5 rounded-2xl border border-transparent px-1.5 py-1 transition-all duration-300 hover:border-[#eadfe3] hover:bg-[#fdf7f8] active:scale-[0.98] sm:pr-2"
         >
-          <span className="relative grid h-10 w-10 shrink-0 place-items-center rounded-full bg-linear-to-br from-[#78182f] via-[#9e3153] to-[#bd6d85] text-xs font-bold text-white shadow-[0_8px_18px_rgba(127,23,52,.18)] ring-2 ring-white transition-transform duration-300 group-hover:scale-105">
+          <span className="relative grid h-10 w-10 shrink-0 place-items-center rounded-full bg-linear-to-br from-[#78182f] via-[#9e3153] to-[#bd6d85] text-xl font-bold text-white shadow-[0_8px_18px_rgba(127,23,52,.18)] ring-2 ring-white transition-transform duration-300 group-hover:scale-105">
             MB
             <span className="absolute right-0 bottom-0 h-3 w-3 rounded-full border-2 border-white bg-[#63b58a]" />
           </span>
 
           <span className="hidden min-w-22 text-left sm:block">
-            <span className="block text-sm font-bold text-[#542531]">Munira B.</span>
-            <span className="mt-0.5 block text-[11px] font-medium text-[#9b8189]">Administrator</span>
+            <span className="block text-base font-bold text-[#542531]">Munira B.</span>
+            <span className="mt-0.5 block text-sm font-medium text-[#9b8189]">Administrator</span>
           </span>
 
           <svg
