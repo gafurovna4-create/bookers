@@ -1,76 +1,28 @@
-# React + TypeScript + Vite
+# BOOKERS — Salon Bronlarini Boshqarish Paneli
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Go‘zallik saloni administratorlari uchun mijozlar bronlarini kuzatish, filtrlash, holatini boshqarish va yangi bron qo‘shish imkonini beruvchi zamonaviy frontend boshqaruv paneli.
 
-Currently, two official plugins are available:
+## Asosiy imkoniyatlar
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- **Dashboard:** Umumiy statistika (Jami, Kutilmoqda, Tasdiqlangan, Bekor qilingan bronlar), tezkor qidiruv va holat bo‘yicha filtrlash.
+- **Bronlar boshqaruvi:** Bron holatini o‘zgartirish (`Kutilmoqda`, `Tasdiqlangan`, `Bekor qilingan`), master bo‘yicha saralash, qidirish va bronni o‘chirish.
+- **Yangi bron qo‘shish (Modal):** `React Hook Form` va `Zod` yordamida validatsiya qilingan qulay forma.
+- **Masterlar va Xizmatlar bo‘limlari:** Mutaxassislar ro‘yxati, bandlik holati, xizmat toifalari, narxlar va har bir master/xizmatga tegishli faol bronlar soni.
+- **Bildirishnomalar va Qidiruv:** Header qismida tezkor qidiruv va kutilayotgan bronlar bo‘yicha bildirishnomalar paneli.
+- **To‘liq moslashuvchan (Responsive) dizayn:** Desktop va mobil qurilmalar uchun alohida moslashtirilgan jadval va kartalar ko‘rinishi.
 
-## React Compiler
+## Texnologiyalar va qo‘shimcha kutubxonalar
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- **React 19** & **TypeScript** — komponentlar arxitekturasi va qat'iy tiplashtirish uchun.
+- **Vite** — tezkor yig‘ish va ishlab chiqish muhiti uchun.
+- **Tailwind CSS** — zamonaviy va moslashuvchan stillar uchun.
+- **Lucide React** (`lucide-react`) — interfeys ikonkalarini chizish uchun.
+- **React Hook Form** (`react-hook-form`) — yangi bron formasining holatini boshqarish uchun.
+- **Zod** (`zod`) & **@hookform/resolvers** — forma maydonlarini validatsiya qilish uchun.
 
-## Expanding the ESLint configuration
+## Loyihani o‘rnatish va ishga tushirish
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
-```
-
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
-
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
-```
-# bookers
+1. **Repository’ni klonlang:**
+   ```bash
+   git clone [https://github.com/gafurovna4-create/booker.git](https://github.com/gafurovna4-create/booker.git)
+   cd booker
